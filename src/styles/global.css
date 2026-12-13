@@ -1,0 +1,273 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  scroll-behavior: smooth;
+  color-scheme: dark;
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle global scanline texture — subtle opacity to prevent visual fatigue or flicker */
+.ck-scanlines {
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.015) 0px,
+    rgba(255, 255, 255, 0.015) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.ck-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* Chamfered Cyberpunk Corner Clip */
+.ck-chamfer {
+  clip-path: polygon(
+    0 12px,
+    12px 0,
+    100% 0,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0 100%
+  );
+}
+
+.ck-chamfer-sm {
+  clip-path: polygon(
+    0 8px,
+    8px 0,
+    100% 0,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0 100%
+  );
+}
+
+/* Focus outlines on unclipped wrappers/buttons */
+:focus-visible {
+  outline: 2px solid var(--electric-cyan);
+  outline-offset: 3px;
+}
+
+.ck-mono {
+  font-family: var(--font-mono);
+}
+
+.ck-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ck-heading {
+  font-family: var(--font-heading);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Subtle controlled glitch text (gentle, well below 3Hz threshold) */
+.ck-glitch {
+  position: relative;
+  display: inline-block;
+}
+
+.ck-glitch::before,
+.ck-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.ck-motion-paused) .ck-glitch::before {
+    color: var(--electric-cyan);
+    transform: translate(-2px, 0);
+    clip-path: inset(12% 0 62% 0);
+    animation: ck-glitch-slice-a 5.5s infinite ease-in-out;
+  }
+
+  body:not(.ck-motion-paused) .ck-glitch::after {
+    color: var(--neon-red);
+    transform: translate(2px, 0);
+    clip-path: inset(58% 0 14% 0);
+    animation: ck-glitch-slice-b 5.5s infinite ease-in-out;
+  }
+}
+
+@keyframes ck-glitch-slice-a {
+  0%, 88%, 100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  90% {
+    opacity: 0.75;
+    transform: translate(-3px, -1px);
+  }
+  93% {
+    opacity: 0.5;
+    transform: translate(2px, 1px);
+  }
+  96% {
+    opacity: 0;
+  }
+}
+
+@keyframes ck-glitch-slice-b {
+  0%, 89%, 100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  91% {
+    opacity: 0.75;
+    transform: translate(3px, 1px);
+  }
+  94% {
+    opacity: 0.55;
+    transform: translate(-2px, -1px);
+  }
+  97% {
+    opacity: 0;
+  }
+}
+
+/* Cyber Buttons */
+.ck-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.6rem;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  clip-path: polygon(0 8px, 8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+}
+
+.ck-btn:active {
+  transform: translateY(1px);
+}
+
+.ck-btn-cyan {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(0, 240, 255, 0.06));
+  border-color: var(--electric-cyan);
+  color: var(--electric-cyan);
+  box-shadow: 0 0 22px rgba(0, 240, 255, 0.18);
+}
+
+.ck-btn-cyan:hover {
+  background: var(--electric-cyan);
+  color: var(--bg-primary);
+  box-shadow: 0 0 32px rgba(0, 240, 255, 0.55);
+}
+
+.ck-btn-red {
+  background: linear-gradient(135deg, var(--neon-red), #b50d2f);
+  border-color: var(--neon-red);
+  color: #ffffff;
+  box-shadow: 0 0 26px rgba(255, 23, 68, 0.35);
+}
+
+.ck-btn-red:hover {
+  background: #ff385c;
+  box-shadow: 0 0 36px rgba(255, 23, 68, 0.65);
+}
+
+.ck-btn-ghost {
+  background: rgba(11, 15, 20, 0.72);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: var(--text-primary);
+}
+
+.ck-btn-ghost:hover {
+  border-color: var(--electric-cyan);
+  color: var(--electric-cyan);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.18);
+}
+
+/* Native Top-Layer Dialog Rules (per modern-web-guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-width: min(92vw, 640px);
+  width: 100%;
+  max-height: 90dvh;
+  overflow-y: auto;
+  border: 1px solid var(--border-cyan);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85), 0 0 40px rgba(0, 240, 255, 0.15);
+  padding: 0;
+}
+
+dialog::backdrop {
+  background: rgba(5, 6, 8, 0.82);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* View Transitions support */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 240, 255, 0.25);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 240, 255, 0.5);
+}

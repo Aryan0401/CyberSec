@@ -1,0 +1,190 @@
+.ck-navbar {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 500;
+  height: var(--nav-height);
+  background: rgba(5, 6, 8, 0.8);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.18);
+}
+
+.ck-navbar-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ck-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+
+.ck-brand-badge {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(255, 23, 68, 0.2));
+  border: 1px solid var(--electric-cyan);
+  color: var(--electric-cyan);
+  clip-path: polygon(0 7px, 7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+}
+
+.ck-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.ck-brand-text strong {
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+}
+
+.ck-brand-text small {
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  color: var(--electric-cyan);
+}
+
+.ck-nav-breadcrumb {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.3rem 0.65rem;
+  border-radius: 4px;
+}
+
+.ck-nav-breadcrumb strong {
+  color: var(--electric-cyan);
+}
+
+@media (min-width: 1120px) {
+  .ck-nav-breadcrumb {
+    display: inline-flex;
+  }
+}
+
+.ck-nav-links {
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+@media (min-width: 900px) {
+  .ck-nav-links {
+    display: flex;
+  }
+}
+
+.ck-nav-link {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  padding: 0.45rem 0.85rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.ck-nav-link:hover {
+  color: var(--electric-cyan);
+  border-color: rgba(0, 240, 255, 0.3);
+  background: rgba(0, 240, 255, 0.06);
+}
+
+.ck-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.ck-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  background: rgba(11, 15, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.ck-icon-btn:hover {
+  border-color: var(--electric-cyan);
+  color: var(--electric-cyan);
+}
+
+.ck-nav-reg {
+  padding: 0.55rem 1.05rem;
+  font-size: 0.74rem;
+}
+
+.ck-mobile-toggle {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: rgba(11, 15, 20, 0.85);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  color: var(--electric-cyan);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .ck-mobile-toggle {
+    display: none;
+  }
+}
+
+.ck-hide-sm {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .ck-hide-sm {
+    display: inline;
+  }
+}
+
+.ck-mobile-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem clamp(1rem, 3vw, 2rem) 1.3rem;
+  background: rgba(5, 6, 8, 0.96);
+  border-bottom: 1px solid var(--border-cyan);
+}
+
+.ck-mobile-link {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  background: rgba(11, 15, 20, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.ck-mobile-link:hover {
+  border-color: var(--electric-cyan);
+  color: var(--electric-cyan);
+}

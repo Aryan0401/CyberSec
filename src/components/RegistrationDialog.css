@@ -1,0 +1,135 @@
+.ck-reg-wrap {
+  padding: 1.5rem;
+}
+
+.ck-reg-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.22);
+}
+
+.ck-reg-kicker {
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  color: var(--electric-cyan);
+}
+
+.ck-reg-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin-top: 0.2rem;
+}
+
+.ck-reg-close {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 6, 8, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text-secondary);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.ck-reg-close:hover {
+  border-color: var(--neon-red);
+  color: var(--neon-red);
+}
+
+.ck-reg-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ck-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 580px) {
+  .ck-field-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ck-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ck-field label {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.ck-field input,
+.ck-field select {
+  width: 100%;
+  padding: 0.72rem 0.85rem;
+  background: var(--bg-primary);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  border-radius: 4px;
+}
+
+.ck-field input:focus,
+.ck-field select:focus {
+  outline: none;
+  border-color: var(--electric-cyan);
+  box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.15);
+}
+
+.ck-reg-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.ck-reg-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.9rem;
+  padding-block: 1rem;
+}
+
+.ck-reg-ok-icon {
+  color: var(--neon-emerald);
+}
+
+.ck-pass-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1.35rem;
+  background: rgba(0, 240, 255, 0.1);
+  border: 1px solid var(--electric-cyan);
+  color: var(--electric-cyan);
+  font-size: 1.05rem;
+  letter-spacing: 0.16em;
+  border-radius: 6px;
+}
+
+.ck-reg-disclaimer {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.ck-reg-note-sm {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  max-width: 440px;
+}

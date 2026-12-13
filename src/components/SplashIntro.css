@@ -1,0 +1,214 @@
+.ck-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow: hidden;
+  transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ck-splash.is-exiting {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.ck-splash-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.ck-splash-video,
+.ck-splash-fallback-img,
+.ck-splash-fallback-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ck-splash-fallback-img {
+  opacity: 0.42;
+  filter: saturate(1.2) contrast(1.1);
+}
+
+.ck-splash-fallback-canvas {
+  mix-blend-mode: screen;
+}
+
+.ck-splash-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(5, 6, 8, 0.25) 0%, rgba(5, 6, 8, 0.78) 70%, rgba(5, 6, 8, 0.96) 100%),
+    linear-gradient(180deg, rgba(5, 6, 8, 0.75) 0%, rgba(5, 6, 8, 0.25) 45%, rgba(5, 6, 8, 0.92) 100%);
+}
+
+.ck-splash-scanlines {
+  position: absolute;
+  inset: 0;
+}
+
+.ck-splash-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1rem, 2.5vw, 1.8rem) clamp(1.2rem, 4vw, 3rem);
+}
+
+.ck-splash-org {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--electric-cyan);
+  background: rgba(5, 6, 8, 0.72);
+  border: 1px solid var(--border-cyan);
+  padding: 0.45rem 0.9rem;
+  border-radius: 4px;
+}
+
+.ck-splash-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(11, 15, 20, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--text-secondary);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.ck-splash-skip:hover {
+  border-color: var(--electric-cyan);
+  color: var(--electric-cyan);
+}
+
+.ck-splash-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.2rem, 2.8vh, 2.2rem);
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.ck-splash-bootlog {
+  width: min(92vw, 560px);
+  background: rgba(5, 6, 8, 0.8);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  backdrop-filter: blur(8px);
+  text-align: left;
+  padding: 0.85rem 1.1rem;
+}
+
+.ck-splash-boothead {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  color: var(--electric-cyan);
+  margin-bottom: 0.45rem;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.18);
+  padding-bottom: 0.35rem;
+}
+
+.ck-boot-list {
+  list-style: none;
+  font-size: 0.73rem;
+  line-height: 1.55;
+  color: #a7f3d0;
+}
+
+.ck-splash-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ck-splash-kicker {
+  font-size: 0.78rem;
+  letter-spacing: 0.28em;
+  color: var(--cyber-purple);
+  text-shadow: 0 0 14px rgba(157, 78, 221, 0.65);
+}
+
+.ck-splash-logo {
+  font-size: clamp(2.4rem, 8vw, 5.4rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--text-primary);
+  text-shadow:
+    0 0 28px rgba(0, 240, 255, 0.5),
+    0 0 60px rgba(255, 23, 68, 0.25);
+}
+
+.ck-splash-year {
+  font-size: clamp(0.95rem, 2.2vw, 1.35rem);
+  letter-spacing: 0.36em;
+  color: var(--neon-red);
+  text-shadow: 0 0 18px rgba(255, 23, 68, 0.55);
+}
+
+.ck-splash-tagline {
+  margin-top: 0.4rem;
+  font-size: clamp(1rem, 2.4vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--electric-cyan);
+  text-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
+}
+
+.ck-splash-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.ck-init-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.05rem 2.4rem;
+  font-size: clamp(0.88rem, 1.5vw, 1.05rem);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--bg-primary);
+  background: linear-gradient(135deg, var(--electric-cyan), #6ef7ff);
+  border: 1px solid #ffffff;
+  cursor: pointer;
+  clip-path: polygon(0 10px, 10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  box-shadow: 0 0 32px rgba(0, 240, 255, 0.5), 0 0 64px rgba(157, 78, 221, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.ck-init-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  background: linear-gradient(135deg, #ffffff, var(--electric-cyan));
+  box-shadow: 0 0 46px rgba(0, 240, 255, 0.8), 0 0 70px rgba(255, 23, 68, 0.35);
+}
+
+.ck-splash-hint {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+}
