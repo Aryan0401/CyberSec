@@ -82,18 +82,21 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.65rem;
-  font-size: clamp(3.3rem, 7.6vw, 6.4rem);
-  font-weight: 900;
-  font-style: italic;
-  line-height: 0.92;
+  font-size: clamp(3rem, 7vw, 5.8rem);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 0.98;
   color: var(--edge-yellow);
   text-shadow:
     4px 4px 0 var(--neon-magenta),
-    0 0 38px rgba(252, 238, 10, 0.26);
+    0 0 32px rgba(252, 238, 10, 0.24);
 }
 
 .ck-hero-year {
+  font-family: var(--font-condensed);
   font-size: clamp(1.35rem, 2.8vw, 2.2rem);
+  font-weight: 900;
+  font-style: italic;
   color: #07070b;
   background: var(--electric-cyan);
   padding: 0.12rem 0.55rem;
@@ -141,13 +144,13 @@
   align-items: center;
   justify-content: center;
   padding: 0.68rem 0.4rem;
-  background: rgba(12, 14, 22, 0.88);
+  background: rgba(10, 12, 20, 0.92);
   border: 1px solid rgba(252, 238, 10, 0.34);
-  backdrop-filter: blur(8px);
 }
 
 .ck-countdown-val {
-  font-size: clamp(1.35rem, 2.8vw, 1.9rem);
+  font-family: var(--font-condensed);
+  font-size: clamp(1.4rem, 2.8vw, 1.95rem);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1.05;
@@ -293,10 +296,10 @@
   position: absolute;
   top: 10%;
   left: 50%;
-  transform: translateX(-50%) skewX(-8deg);
-  font-size: clamp(2.8rem, 6vw, 4.8rem);
-  font-weight: 900;
-  font-style: italic;
+  transform: translateX(-50%) skewX(-6deg);
+  font-size: clamp(2.4rem, 5.2vw, 4.2rem);
+  font-weight: 400;
+  font-style: normal;
   letter-spacing: 0.06em;
   color: transparent;
   -webkit-text-stroke: 1px color-mix(in srgb, var(--hero-char-accent, #fcee0a) 35%, transparent);
@@ -319,7 +322,6 @@
 
 .ck-hero-char-main {
   z-index: 3;
-  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.85));
 }
 
 .ck-hero-char-ghost {
@@ -327,17 +329,16 @@
   bottom: 0;
   left: 50%;
   z-index: 2;
-  opacity: 0.34;
+  opacity: 0.28;
+  will-change: transform, opacity;
 }
 
 .ck-ghost-cyan {
   transform: translate(calc(-50% - 14px), -4px);
-  filter: drop-shadow(0 0 14px var(--electric-cyan)) hue-rotate(155deg) saturate(2);
 }
 
 .ck-ghost-magenta {
   transform: translate(calc(-50% + 14px), 3px);
-  filter: drop-shadow(0 0 14px var(--neon-magenta)) hue-rotate(-40deg) saturate(2);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -382,9 +383,8 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.7rem 0.95rem;
-  background: rgba(7, 7, 11, 0.9);
+  background: rgba(7, 7, 11, 0.94);
   border: 1px solid color-mix(in srgb, var(--hero-char-accent, #fcee0a) 55%, transparent);
-  backdrop-filter: blur(10px);
 }
 
 .ck-char-hud-info {

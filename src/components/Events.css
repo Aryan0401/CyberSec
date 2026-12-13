@@ -1,18 +1,68 @@
-/* Events Matrix */
+/* Events Matrix / 9 Gigs Board */
 .ck-matrix-section {
-  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  padding-block: clamp(3rem, 5.5vw, 4.8rem);
   background: var(--bg-primary);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }
 
 .ck-matrix-header {
-  margin-bottom: 2.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.2rem;
+  margin-bottom: 1.8rem;
+}
+
+.ck-gig-filters {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  background: rgba(12, 14, 22, 0.9);
+  border: 1px solid rgba(252, 238, 10, 0.28);
+  border-radius: 4px;
+}
+
+.ck-gig-filter {
+  padding: 0.42rem 0.85rem;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.ck-gig-filter:hover {
+  color: var(--text-primary);
+}
+
+.ck-gig-filter.is-active {
+  background: var(--edge-yellow);
+  color: #07070b;
+  font-weight: 700;
 }
 
 .ck-matrix-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.15rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 980px) {
+  .ck-matrix-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .ck-matrix-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .ck-matrix-card {
@@ -21,89 +71,130 @@
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
-  gap: 0.7rem;
-  padding: 1.35rem;
-  background: linear-gradient(160deg, rgba(17, 24, 34, 0.85), rgba(5, 6, 8, 0.95));
+  gap: 0.55rem;
+  min-height: 186px;
+  padding: 1.25rem 1.3rem;
+  background: linear-gradient(150deg, rgba(16, 19, 30, 0.94), rgba(7, 7, 11, 0.98));
   border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 3px solid var(--card-accent, var(--edge-yellow));
   color: var(--text-primary);
   cursor: pointer;
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .ck-matrix-card:hover,
 .ck-matrix-card.is-selected {
   transform: translateY(-3px);
-  border-color: var(--card-accent, var(--electric-cyan));
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 24px color-mix(in srgb, var(--card-accent) 26%, transparent);
+  border-color: var(--card-accent, var(--edge-yellow));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75), 0 0 22px color-mix(in srgb, var(--card-accent) 24%, transparent);
+}
+
+.ck-matrix-char-bg {
+  position: absolute;
+  right: -8px;
+  bottom: -10px;
+  height: 145px;
+  width: auto;
+  object-fit: contain;
+  opacity: 0.16;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.ck-matrix-card:hover .ck-matrix-char-bg,
+.ck-matrix-card.is-selected .ck-matrix-char-bg {
+  opacity: 0.34;
+  transform: scale(1.05);
 }
 
 .ck-matrix-card-top {
+  position: relative;
+  z-index: 1;
   width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
+}
+
+.ck-matrix-order {
+  font-family: var(--font-condensed);
+  font-size: 1.45rem;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
   color: var(--card-accent, var(--edge-yellow));
 }
 
-.ck-matrix-op {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.16rem 0.5rem 0.16rem 0.2rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 3px;
-  font-size: 0.64rem;
-  color: var(--text-secondary);
-}
-
-.ck-matrix-op img {
-  width: 20px;
-  height: 20px;
-  border-radius: 2px;
-  object-fit: cover;
-  object-position: top center;
-}
-
-.ck-matrix-title {
-  font-size: 1.55rem;
-  font-weight: 900;
-  font-style: italic;
-  line-height: 1.04;
-}
-
-.ck-matrix-desc {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  line-height: 1.5;
-  flex: 1;
-}
-
-.ck-matrix-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
-.ck-matrix-meta span {
+.ck-matrix-badges {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+}
+
+.ck-matrix-day,
+.ck-matrix-op {
+  padding: 0.16rem 0.46rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  border-radius: 3px;
+}
+
+.ck-matrix-day {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+}
+
+.ck-matrix-op {
+  background: color-mix(in srgb, var(--card-accent) 16%, transparent);
+  color: var(--card-accent);
+  border: 1px solid color-mix(in srgb, var(--card-accent) 40%, transparent);
+}
+
+.ck-matrix-title {
+  position: relative;
+  z-index: 1;
+  font-size: 1.45rem;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.08;
+  max-width: 82%;
+}
+
+.ck-matrix-desc {
+  position: relative;
+  z-index: 1;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.42;
+  max-width: 78%;
+  flex: 1;
+}
+
+.ck-matrix-foot {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.68rem;
+}
+
+.ck-matrix-venue {
+  color: var(--text-muted);
 }
 
 .ck-matrix-enter {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  margin-top: 0.25rem;
-  font-size: 0.72rem;
+  gap: 0.3rem;
   letter-spacing: 0.12em;
-  color: var(--card-accent, var(--electric-cyan));
+  color: var(--card-accent, var(--edge-yellow));
 }
 
 /* Event Detail View */
@@ -197,10 +288,10 @@
 }
 
 .ck-detail-title {
-  font-size: clamp(2.4rem, 5.2vw, 3.8rem);
-  font-weight: 900;
-  font-style: italic;
-  line-height: 0.98;
+  font-size: clamp(2.2rem, 4.8vw, 3.5rem);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.04;
   margin-bottom: 0.85rem;
 }
 
@@ -630,6 +721,7 @@
 .ck-escape-clock {
   display: flex;
   flex-direction: column;
+  font-family: var(--font-condensed);
   font-size: clamp(2.4rem, 5vw, 3.6rem);
   font-weight: 900;
   color: var(--neon-amber);

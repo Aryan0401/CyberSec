@@ -39,6 +39,7 @@ export interface CtfChallenge {
 export interface CyberEvent {
   id: EventId;
   order: string;
+  dayTag?: 'DAY 01' | 'DAY 02' | 'BOTH DAYS';
   title: string;
   buildingName: string;
   districtTag: string;
@@ -75,7 +76,8 @@ export const CYBER_EVENTS: CyberEvent[] = [
     title: 'Inauguration',
     buildingName: 'AEGIS PLAZA TOWER',
     districtTag: 'GIG_01 // GRID IGNITION',
-    shortDesc: 'David sparks Sector-07 awake. Ceremonial grid drop, keynote & live server unlock.',
+    dayTag: 'DAY 01',
+    shortDesc: 'Opening grid drop & live server unlock',
     fullDesc:
       'The heist begins here. Ceremonial lighting of Sector-07, opening keynote, and the live activation of QuestCon CTF & Vault 404.',
     date: 'Dec 26 • Day 01',
@@ -115,7 +117,8 @@ export const CYBER_EVENTS: CyberEvent[] = [
     title: 'School Session',
     buildingName: 'SENTINEL ACADEMY',
     districtTag: 'GIG_02 // NEW BLOOD',
-    shortDesc: 'Kuro trains Grades 8–12 to spot QR traps, crack weak passwords & armor accounts.',
+    dayTag: 'DAY 01',
+    shortDesc: 'Phishing & password armor for Grades 8–12',
     fullDesc:
       'High-energy visual demos built for young digital natives—live phishing teardowns, password-cracking battles, and instant privacy hardening.',
     date: 'Dec 26 • Day 01',
@@ -155,7 +158,8 @@ export const CYBER_EVENTS: CyberEvent[] = [
     title: 'College Session',
     buildingName: 'NEXUS MAINFRAME HUB',
     districtTag: 'GIG_03 // ICE BREACH',
-    shortDesc: 'Lucy dissects OWASP Top 10, forged JWTs & live SSRF pivots in vulnerable APIs.',
+    dayTag: 'DAY 01',
+    shortDesc: 'OWASP Top 10 & API exploit lab',
     fullDesc:
       'Hands-on offensive & defensive tradecraft for college engineers. Chain real API exploits, inspect HTTP traces, and patch production flaws.',
     date: 'Dec 26 • Day 01',
@@ -194,7 +198,8 @@ export const CYBER_EVENTS: CyberEvent[] = [
     title: 'Linux Workshop',
     buildingName: 'ROOT://SHELL CAFE',
     districtTag: 'GIG_04 // CYBERDECK SHELL',
-    shortDesc: 'Zero slides. Lucy’s live cyberdeck lab on bash pipes, SUID audits & packet triage.',
+    dayTag: 'DAY 01',
+    shortDesc: 'Zero-slide Linux shell & privesc lab',
     fullDesc:
       'Master the terminal every netrunner relies on—filesystem permissions, bash log forensics, socket inspection, and a final root-flag rush.',
     date: 'Dec 26 • Day 01',
@@ -238,7 +243,8 @@ export const CYBER_EVENTS: CyberEvent[] = [
     title: 'Speaker Session',
     buildingName: 'SYNAPSE HOLO-FORUM',
     districtTag: 'GIG_05 // FIXER WAR ROOM',
-    shortDesc: 'Maine brings frontline security architects & bug bounty hunters for raw war stories.',
+    dayTag: 'DAY 02',
+    shortDesc: 'Frontline AI, DFIR & zero-day war stories',
     fullDesc:
       'Zero fluff. Four frontline practitioners break down AI agent hijacks, live ransomware containment, Kubernetes escapes, and bug bounty chains.',
     date: 'Dec 27 • Day 02',
@@ -273,7 +279,8 @@ export const CYBER_EVENTS: CyberEvent[] = [
     title: 'QuestCon CTF',
     buildingName: 'BLACK-OPS CTF ARENA',
     districtTag: 'GIG_06 // SANDEVISTAN SPRINT',
-    shortDesc: 'David’s flagship 7-hour Jeopardy battleground: Web, Crypto, Pwn, Reversing & OSINT.',
+    dayTag: 'DAY 02',
+    shortDesc: '7-hour Jeopardy CTF across 6 domains',
     fullDesc:
       'Overclock your crew in a 7-hour dynamic-scoring Jeopardy CTF. Break custom binaries, crack syndicate ciphers, and claim First-Blood bounties.',
     date: 'Dec 27 • Day 02',
@@ -370,7 +377,8 @@ export const CYBER_EVENTS: CyberEvent[] = [
     title: 'Escape Room',
     buildingName: 'VAULT 404 // CONTAINMENT',
     districtTag: 'GIG_07 // CHAOS EXTRACTION',
-    shortDesc: 'Rebecca kicks the airlock open. 60 minutes to crack hardware locks & purge timers.',
+    dayTag: 'BOTH DAYS',
+    shortDesc: '60-min physical-cyber lockdown breach',
     fullDesc:
       'Airlocks sealed. Rogue AI melting down. Decode RFID badges, wire server racks, and punch the override sequence before Vault 404 purges.',
     date: 'Dec 26–27 • Both Days',
@@ -410,7 +418,8 @@ export const CYBER_EVENTS: CyberEvent[] = [
     title: 'OWASP Got Talent',
     buildingName: 'PULSE NEON STAGE',
     districtTag: 'GIG_08 // AFTERLIFE STAGE',
-    shortDesc: 'Rebecca cranks the neon amps. Live hardware hacks, synthwave, comedy & glitch art.',
+    dayTag: 'DAY 02',
+    shortDesc: 'Neon stage for hackers, music & art',
     fullDesc:
       'No terminals required—just raw energy. Hackers, musicians, hardware builders, and performers take over the Afterlife Neon Stage.',
     date: 'Dec 27 • Day 02',
@@ -471,7 +480,8 @@ export const CYBER_EVENTS: CyberEvent[] = [
     title: 'Valedictory',
     buildingName: 'APEX CITADEL SPIRE',
     districtTag: 'GIG_09 // NIGHT CITY LEGENDS',
-    shortDesc: 'Maine raises a glass at the Afterlife. Trophies, speed records & final grid shutdown.',
+    dayTag: 'DAY 02',
+    shortDesc: 'Trophy drop, speed records & finale',
     fullDesc:
       'Every gig ends in legend. Celebrate QuestCon CTF champions, Vault 404 speedrunners, and Got Talent stars as Sector-07 powers down.',
     date: 'Dec 27 • Day 02',

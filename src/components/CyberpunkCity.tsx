@@ -4,8 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Compass,
-  MapPin,
-  MousePointerClick,
   Sparkles,
 } from 'lucide-react';
 import { CYBER_EVENTS, type CyberEvent, type EventId } from '../data/events';
@@ -46,13 +44,12 @@ function makeNeonSignTexture(ev: CyberEvent, maxAnisotropy: number): THREE.Canva
 
   ctx.save();
   ctx.shadowColor = ev.accentHex;
-  ctx.shadowBlur = 24;
+  ctx.shadowBlur = 20;
   ctx.strokeStyle = ev.accentHex;
   ctx.lineWidth = 10;
   ctx.strokeRect(18, 18, 988, 348);
   ctx.restore();
 
-  // Diagonal caution corner accent
   ctx.fillStyle = ev.accentHex;
   ctx.fillRect(46, 42, 186, 54);
   ctx.fillStyle = '#07070b';
@@ -71,7 +68,7 @@ function makeNeonSignTexture(ev: CyberEvent, maxAnisotropy: number): THREE.Canva
 
   ctx.save();
   ctx.shadowColor = ev.accentHex;
-  ctx.shadowBlur = 16;
+  ctx.shadowBlur = 14;
   ctx.fillStyle = '#F7F8FC';
   ctx.font = 'italic 900 78px "Barlow Condensed", sans-serif';
   ctx.fillText(ev.title.toUpperCase(), 46, 210, 932);
@@ -115,7 +112,7 @@ function makeVerticalBladeTexture(
 
   ctx.save();
   ctx.shadowColor = accentHex;
-  ctx.shadowBlur = 22;
+  ctx.shadowBlur = 18;
   ctx.fillStyle = '#F7F8FC';
   ctx.font = 'bold 74px sans-serif';
   ctx.textAlign = 'center';
@@ -212,16 +209,18 @@ export function CyberpunkCity({
     const idx = CYBER_EVENTS.findIndex((e) => e.id === selectedEventId);
     return idx >= 0 ? idx : 0;
   });
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [hoveredId, setHoveredId] = useState<EventId | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const scrollFillRef = useRef<HTMLDivElement | null>(null);
   const focusedIdxRef = useRef(focusedIndex);
   const scrollProgressRef = useRef(0);
   const hoveredIdRef = useRef<EventId | null>(null);
   const pausedRef = useRef(motionPaused);
+  const visibleRef = useRef(false);
+  const kickLoopRef = useRef<(() => void) | null>(null);
   const dragYawRef = useRef(0);
   const onEnterRef = useRef(onEnterEvent);
 
@@ -235,6 +234,7 @@ export function CyberpunkCity({
 
   useEffect(() => {
     pausedRef.current = motionPaused;
+    if (!motionPaused) kickLoopRef.current?.();
   }, [motionPaused]);
 
   useEffect(() => {
@@ -263,7 +263,12 @@ export function CyberpunkCity({
     [motionPaused]
   );
 
-  // Sync page scroll position -> 3D avenue camera progress
+  const scrollToZoneRef = useRef(scrollToZone);
+  useEffect(() => {
+    scrollToZoneRef.current = scrollToZone;
+  }, [scrollToZone]);
+
+  // Zero-re-render scroll listener: updates CSS transform directly, only updates React state on zone change
   useEffect(() => {
     let raf = 0;
     const updateFromScroll = () => {
@@ -276,13 +281,16 @@ export function CyberpunkCity({
       const progress = scrolled / scrollable;
 
       scrollProgressRef.current = progress;
-      setScrollProgress(progress);
+      if (scrollFillRef.current) {
+        scrollFillRef.current.style.transform = `scaleX(${progress})`;
+      }
 
       const nearest = Math.round(progress * (CYBER_EVENTS.length - 1));
       if (nearest !== focusedIdxRef.current) {
         focusedIdxRef.current = nearest;
         setFocusedIndex(nearest);
       }
+      kickLoopRef.current?.();
     };
 
     const onScroll = () => {
@@ -300,22 +308,23 @@ export function CyberpunkCity({
     };
   }, []);
 
-  // Sync external event selection
   useEffect(() => {
     if (!selectedEventId) return;
     const idx = CYBER_EVENTS.findIndex((e) => e.id === selectedEventId);
     if (idx >= 0) setFocusedIndex(idx);
   }, [selectedEventId]);
 
-  // Build enhanced 3D Night City WebGL scene
+  // Lightweight, high-FPS 3D Night City WebGL scene
   useEffect(() => {
     const container = mountRef.current;
-    if (!container) return;
+    const section = sectionRef.current;
+    if (!container || !section) return;
 
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let renderer: THREE.WebGLRenderer | null = null;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: (window.devicePixelRatio || 1) < 1.5,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -325,46 +334,43 @@ export function CyberpunkCity({
 
     const width = container.clientWidth || 1024;
     const height = container.clientHeight || 580;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.28;
+    renderer.toneMappingExposure = 1.24;
     container.appendChild(renderer.domElement);
 
-    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const maxAnisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#06070c');
     scene.fog = new THREE.FogExp2('#070912', 0.0185);
 
-    const camera = new THREE.PerspectiveCamera(55, width / height, 0.1, 220);
-    camera.position.set(2.1, 3.8, 28.4);
+    const camera = new THREE.PerspectiveCamera(55, width / height, 0.1, 200);
+    camera.position.set(2.1, 3.85, 28.6);
 
-    scene.add(new THREE.AmbientLight('#26304d', 1.35));
+    // Lightweight 3-light rig (1 Ambient + 1 Directional + 1 dynamic PointLight following active building)
+    scene.add(new THREE.AmbientLight('#2f3c5c', 1.45));
     const dirLight = new THREE.DirectionalLight('#90e8ff', 0.95);
     dirLight.position.set(6, 26, 20);
     scene.add(dirLight);
 
-    const magentaFill = new THREE.DirectionalLight('#ff0055', 0.45);
-    magentaFill.position.set(-14, 14, -10);
-    scene.add(magentaFill);
+    const activeSpotLight = new THREE.PointLight('#FCEE0A', 32, 26);
+    activeSpotLight.position.set(5, 5, 18);
+    scene.add(activeSpotLight);
 
     const disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [];
 
-    // Wet reflective asphalt avenue
+    // Wet avenue road
     const roadGeo = new THREE.PlaneGeometry(15, 110);
-    const roadMat = new THREE.MeshStandardMaterial({
-      color: '#06080e',
-      metalness: 0.92,
-      roughness: 0.12,
-    });
+    const roadMat = new THREE.MeshLambertMaterial({ color: '#07090f' });
     const road = new THREE.Mesh(roadGeo, roadMat);
     road.rotation.x = -Math.PI / 2;
     road.position.set(0, 0, -10);
     scene.add(road);
     disposables.push(roadGeo, roadMat);
 
-    // Dual Edgerunners neon lane tracks (Yellow & Cyan)
+    // Dual Edgerunners lane tracks
     const centerYellowMat = new THREE.MeshBasicMaterial({
       color: '#FCEE0A',
       transparent: true,
@@ -389,12 +395,7 @@ export function CyberpunkCity({
       scene.add(dashR);
     }
 
-    // Sidewalks, glowing curb rails & cyberpunk bollards
-    const walkMat = new THREE.MeshStandardMaterial({
-      color: '#0c101b',
-      metalness: 0.55,
-      roughness: 0.35,
-    });
+    const walkMat = new THREE.MeshLambertMaterial({ color: '#0d121f' });
     const curbGlowGeo = new THREE.BoxGeometry(0.15, 0.14, 110);
     const curbGlowYellow = new THREE.MeshBasicMaterial({
       color: '#FCEE0A',
@@ -406,7 +407,7 @@ export function CyberpunkCity({
       transparent: true,
       opacity: 0.65,
     });
-    const bollardGeo = new THREE.CylinderGeometry(0.08, 0.1, 0.95, 8);
+    const bollardGeo = new THREE.CylinderGeometry(0.08, 0.1, 0.95, 6);
     const bollardCapGeo = new THREE.BoxGeometry(0.18, 0.14, 0.18);
     disposables.push(
       walkMat,
@@ -417,12 +418,12 @@ export function CyberpunkCity({
       bollardCapGeo
     );
 
+    const swGeo = new THREE.BoxGeometry(11, 0.32, 110);
+    disposables.push(swGeo);
     for (const side of [-1, 1]) {
-      const swGeo = new THREE.BoxGeometry(11, 0.32, 110);
       const sw = new THREE.Mesh(swGeo, walkMat);
       sw.position.set(side * 11.8, 0.16, -10);
       scene.add(sw);
-      disposables.push(swGeo);
 
       const curbGlow = new THREE.Mesh(
         curbGlowGeo,
@@ -453,12 +454,9 @@ export function CyberpunkCity({
     ];
     const pillarGeo = new THREE.BoxGeometry(0.36, 10.2, 0.36);
     const beamGeo = new THREE.BoxGeometry(14.8, 0.42, 0.5);
-    const gantryMat = new THREE.MeshStandardMaterial({
-      color: '#101420',
-      metalness: 0.78,
-      roughness: 0.28,
-    });
-    disposables.push(pillarGeo, beamGeo, gantryMat);
+    const gantryMat = new THREE.MeshLambertMaterial({ color: '#111624' });
+    const gBannerGeo = new THREE.PlaneGeometry(9.2, 1.15);
+    disposables.push(pillarGeo, beamGeo, gantryMat, gBannerGeo);
 
     for (const g of gantryMeta) {
       for (const side of [-1, 1]) {
@@ -471,21 +469,16 @@ export function CyberpunkCity({
       scene.add(beam);
 
       const gTex = makeGantryTexture(g.text, g.color);
-      const gBannerGeo = new THREE.PlaneGeometry(9.2, 1.15);
       const gBannerMat = new THREE.MeshBasicMaterial({ map: gTex, side: THREE.DoubleSide });
       const gBanner = new THREE.Mesh(gBannerGeo, gBannerMat);
       gBanner.position.set(0, 9.25, g.z);
       scene.add(gBanner);
-      disposables.push(gTex, gBannerGeo, gBannerMat);
+      disposables.push(gTex, gBannerMat);
     }
 
-    // Elevated NCART Monorail Track + Animated Cyber-Train at z = -14
+    // Elevated NCART Monorail Track + Animated Cyber-Train
     const railTrackGeo = new THREE.BoxGeometry(68, 0.75, 1.8);
-    const railTrackMat = new THREE.MeshStandardMaterial({
-      color: '#121624',
-      metalness: 0.7,
-      roughness: 0.35,
-    });
+    const railTrackMat = new THREE.MeshLambertMaterial({ color: '#121624' });
     const railTrack = new THREE.Mesh(railTrackGeo, railTrackMat);
     railTrack.position.set(0, 14.5, -14);
     scene.add(railTrack);
@@ -498,13 +491,8 @@ export function CyberpunkCity({
 
     const trainGroup = new THREE.Group();
     const trainBodyGeo = new THREE.BoxGeometry(10.5, 1.35, 1.3);
-    const trainBodyMat = new THREE.MeshStandardMaterial({
-      color: '#1b2234',
-      metalness: 0.85,
-      roughness: 0.2,
-    });
-    const trainBody = new THREE.Mesh(trainBodyGeo, trainBodyMat);
-    trainGroup.add(trainBody);
+    const trainBodyMat = new THREE.MeshLambertMaterial({ color: '#1d2538' });
+    trainGroup.add(new THREE.Mesh(trainBodyGeo, trainBodyMat));
     const trainStripGeo = new THREE.BoxGeometry(9.8, 0.28, 1.36);
     const trainStripMat = new THREE.MeshBasicMaterial({ color: '#FCEE0A' });
     const trainStrip = new THREE.Mesh(trainStripGeo, trainStripMat);
@@ -523,16 +511,14 @@ export function CyberpunkCity({
       trainStripMat
     );
 
-    // 9 Interactive Cyberpunk Event Buildings + Kanji Neon Blades
+    // 9 Interactive Event Buildings
     interface BuildingNode {
       event: CyberEvent;
       index: number;
-      group: THREE.Group;
-      hitMesh: THREE.Mesh;
       beacon: THREE.Mesh;
       holoRing: THREE.Mesh;
       auraMat: THREE.MeshBasicMaterial;
-      spotLight: THREE.PointLight;
+      spotPos: THREE.Vector3;
       focusX: number;
       focusZ: number;
       lookX: number;
@@ -541,6 +527,29 @@ export function CyberpunkCity({
 
     const buildingNodes: BuildingNode[] = [];
     const hitMeshes: THREE.Mesh[] = [];
+
+    const darkTrimMat = new THREE.MeshLambertMaterial({ color: '#090c14' });
+    const bladeGeo = new THREE.PlaneGeometry(1.05, 4.2);
+    const portalGeo = new THREE.PlaneGeometry(3.4, 2.7);
+    const signGeo = new THREE.PlaneGeometry(4.7, 1.76);
+    const backingGeo = new THREE.BoxGeometry(4.86, 1.92, 0.14);
+    const strutGeo = new THREE.BoxGeometry(1.2, 0.12, 0.12);
+    const puddleGeo = new THREE.PlaneGeometry(4.8, 4.4);
+    const beaconGeo = new THREE.OctahedronGeometry(0.46, 0);
+    const holoRingGeo = new THREE.TorusGeometry(0.95, 0.05, 6, 20);
+    const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+    disposables.push(
+      darkTrimMat,
+      bladeGeo,
+      portalGeo,
+      signGeo,
+      backingGeo,
+      strutGeo,
+      puddleGeo,
+      beaconGeo,
+      holoRingGeo,
+      hitMat
+    );
 
     CYBER_EVENTS.forEach((ev, index) => {
       const sideSign = ev.streetSide === 'left' ? -1 : 1;
@@ -551,25 +560,18 @@ export function CyberpunkCity({
       group.position.set(xPos, 0, zPos);
 
       const facadeTex = makeBuildingFacadeTexture(ev.accentHex, ev.secondaryHex);
-      const baseMat = new THREE.MeshStandardMaterial({
-        color: '#101624',
+      const baseMat = new THREE.MeshLambertMaterial({
+        color: '#121929',
         map: facadeTex,
-        metalness: 0.58,
-        roughness: 0.36,
-      });
-      const darkTrimMat = new THREE.MeshStandardMaterial({
-        color: '#080b12',
-        metalness: 0.78,
-        roughness: 0.28,
       });
       const accentMat = new THREE.MeshBasicMaterial({ color: ev.accentHex });
       const secMat = new THREE.MeshBasicMaterial({ color: ev.secondaryHex });
       const auraMat = new THREE.MeshBasicMaterial({
         color: ev.accentHex,
         transparent: true,
-        opacity: 0.24,
+        opacity: 0.22,
       });
-      disposables.push(facadeTex, baseMat, darkTrimMat, accentMat, secMat, auraMat);
+      disposables.push(facadeTex, baseMat, accentMat, secMat, auraMat);
 
       const mainH =
         ev.archetype === 'monolith-spire' || ev.archetype === 'apex-citadel'
@@ -584,7 +586,6 @@ export function CyberpunkCity({
       group.add(body);
       disposables.push(bodyGeo);
 
-      // Upper tier / rooftop architectural silhouette
       if (ev.archetype === 'monolith-spire' || ev.archetype === 'apex-citadel') {
         const spireGeo = new THREE.ConeGeometry(1.6, 5.2, 4);
         const spire = new THREE.Mesh(spireGeo, darkTrimMat);
@@ -593,25 +594,25 @@ export function CyberpunkCity({
         group.add(spire);
         disposables.push(spireGeo);
       } else if (ev.archetype === 'academy-dome' || ev.archetype === 'holo-auditorium') {
-        const domeGeo = new THREE.CylinderGeometry(2.1, 2.5, 1.9, 12);
+        const domeGeo = new THREE.CylinderGeometry(2.1, 2.5, 1.9, 10);
         const dome = new THREE.Mesh(domeGeo, darkTrimMat);
         dome.position.set(0, mainH + 1.25, 0);
         group.add(dome);
-        const ringGeo = new THREE.TorusGeometry(2.3, 0.09, 8, 32);
+        const ringGeo = new THREE.TorusGeometry(2.3, 0.09, 6, 24);
         const ring = new THREE.Mesh(ringGeo, accentMat);
         ring.rotation.x = Math.PI / 2;
         ring.position.set(0, mainH + 2.2, 0);
         group.add(ring);
         disposables.push(domeGeo, ringGeo);
       } else if (ev.archetype === 'vault-bunker') {
-        const doorGeo = new THREE.CylinderGeometry(1.7, 1.7, 0.5, 16);
+        const doorGeo = new THREE.CylinderGeometry(1.7, 1.7, 0.5, 14);
         const door = new THREE.Mesh(doorGeo, secMat);
         door.rotation.z = Math.PI / 2;
         door.position.set(-sideSign * 2.85, 2.3, 0);
         group.add(door);
         disposables.push(doorGeo);
       } else if (ev.archetype === 'neon-stage') {
-        const archGeo = new THREE.TorusGeometry(2.5, 0.15, 8, 24, Math.PI);
+        const archGeo = new THREE.TorusGeometry(2.5, 0.15, 6, 20, Math.PI);
         const arch = new THREE.Mesh(archGeo, accentMat);
         arch.rotation.y = Math.PI / 2;
         arch.position.set(-sideSign * 2.9, 2.6, 0);
@@ -625,116 +626,92 @@ export function CyberpunkCity({
         disposables.push(roofGeo);
       }
 
-      // Neon vertical corner ribs
+      const ribGeo = new THREE.BoxGeometry(0.15, mainH, 0.15);
+      disposables.push(ribGeo);
       for (const zOff of [-2.55, 2.55]) {
-        const ribGeo = new THREE.BoxGeometry(0.15, mainH, 0.15);
         const rib = new THREE.Mesh(ribGeo, accentMat);
         rib.position.set(-sideSign * 2.92, mainH / 2 + 0.32, zOff);
         group.add(rib);
-        disposables.push(ribGeo);
       }
 
-      // Vertical Kanji Neon Blade Sign projecting outward
       const bladeTex = makeVerticalBladeTexture(
         KANJI_BLADES[index % KANJI_BLADES.length],
         ev.secondaryHex,
         maxAnisotropy
       );
-      const bladeGeo = new THREE.PlaneGeometry(1.05, 4.2);
       const bladeMat = new THREE.MeshBasicMaterial({ map: bladeTex, side: THREE.DoubleSide });
       const blade = new THREE.Mesh(bladeGeo, bladeMat);
       blade.position.set(-sideSign * 3.55, mainH * 0.72, 2.25);
       blade.rotation.y = sideSign * 0.18;
       group.add(blade);
-      disposables.push(bladeTex, bladeGeo, bladeMat);
+      disposables.push(bladeTex, bladeMat);
 
-      // Glowing Storefront Portal
-      const portalGeo = new THREE.PlaneGeometry(3.4, 2.7);
       const portalMat = new THREE.MeshBasicMaterial({
         color: ev.accentHex,
         transparent: true,
-        opacity: 0.36,
+        opacity: 0.34,
         side: THREE.DoubleSide,
       });
       const portal = new THREE.Mesh(portalGeo, portalMat);
       portal.position.set(-sideSign * 2.94, 1.85, 0);
       portal.rotation.y = (-sideSign * Math.PI) / 2;
       group.add(portal);
-      disposables.push(portalGeo, portalMat);
+      disposables.push(portalMat);
 
-      // Cantilevered Primary Event Sign
       const signGroup = new THREE.Group();
       signGroup.position.set(-sideSign * 4.0, 5.15, 0);
       signGroup.rotation.y = sideSign * (-Math.PI / 2 + 0.25);
 
       const signTex = makeNeonSignTexture(ev, maxAnisotropy);
-      const signGeo = new THREE.PlaneGeometry(4.7, 1.76);
       const signMat = new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide });
       const sign = new THREE.Mesh(signGeo, signMat);
       sign.position.set(0, 0, 0.08);
       signGroup.add(sign);
 
-      const backingGeo = new THREE.BoxGeometry(4.86, 1.92, 0.14);
       const backing = new THREE.Mesh(backingGeo, darkTrimMat);
       backing.position.set(0, 0, -0.02);
       signGroup.add(backing);
 
       group.add(signGroup);
-      disposables.push(signTex, signGeo, signMat, backingGeo);
+      disposables.push(signTex, signMat);
 
-      const strutGeo = new THREE.BoxGeometry(1.2, 0.12, 0.12);
       for (const zOff of [-1.2, 1.2]) {
         const strut = new THREE.Mesh(strutGeo, darkTrimMat);
         strut.position.set(-sideSign * 3.4, 5.15, zOff);
         group.add(strut);
       }
-      disposables.push(strutGeo);
 
-      // Street neon reflection puddle
-      const puddleGeo = new THREE.PlaneGeometry(4.8, 4.4);
       const puddle = new THREE.Mesh(puddleGeo, auraMat);
       puddle.rotation.x = -Math.PI / 2;
       puddle.position.set(-sideSign * 5.8, 0.03, 0);
       group.add(puddle);
-      disposables.push(puddleGeo);
 
-      // Floating diamond beacon + rotating holo ring above building
-      const beaconGeo = new THREE.OctahedronGeometry(0.46, 0);
       const beacon = new THREE.Mesh(beaconGeo, accentMat);
       beacon.position.set(-sideSign * 1.4, mainH + 3.0, 0);
       group.add(beacon);
 
-      const holoRingGeo = new THREE.TorusGeometry(0.95, 0.05, 8, 28);
       const holoRing = new THREE.Mesh(holoRingGeo, secMat);
       holoRing.rotation.x = Math.PI / 2;
       holoRing.position.set(-sideSign * 1.4, mainH + 3.0, 0);
       group.add(holoRing);
-      disposables.push(beaconGeo, holoRingGeo);
 
       const hitGeo = new THREE.BoxGeometry(7.6, mainH + 3.5, 6.4);
-      const hitMat = new THREE.MeshBasicMaterial({ visible: false });
       const hitMesh = new THREE.Mesh(hitGeo, hitMat);
       hitMesh.position.set(-sideSign * 0.6, (mainH + 2) / 2, 0);
       hitMesh.userData = { eventId: ev.id, index };
       group.add(hitMesh);
       hitMeshes.push(hitMesh);
-      disposables.push(hitGeo, hitMat);
-
-      const spotLight = new THREE.PointLight(ev.accentHex, 20, 22);
-      spotLight.position.set(-sideSign * 5.0, 4.8, 0.6);
-      group.add(spotLight);
+      disposables.push(hitGeo);
 
       scene.add(group);
 
       buildingNodes.push({
         event: ev,
         index,
-        group,
-        hitMesh,
         beacon,
         holoRing,
         auraMat,
-        spotLight,
+        spotPos: new THREE.Vector3(xPos - sideSign * 5.0, 5.0, zPos + 0.6),
         focusX: -sideSign * 2.1,
         focusZ: zPos + 10.6,
         lookX: sideSign * 6.5,
@@ -742,22 +719,19 @@ export function CyberpunkCity({
       });
     });
 
-    // Dense Night City Mega-Towers flanking both sides & towering end skyline
-    const megaMat = new THREE.MeshStandardMaterial({
-      color: '#080b13',
-      metalness: 0.6,
-      roughness: 0.45,
-    });
+    // Dense Mega-Towers & Aviation Strobes
+    const megaMat = new THREE.MeshLambertMaterial({ color: '#080b13' });
     const megaStripColors = ['#FCEE0A', '#FF0055', '#00F0FF', '#9D4EDD'];
+    const bandMats = megaStripColors.map((c) => new THREE.MeshBasicMaterial({ color: c }));
     const aviationLights: THREE.Mesh[] = [];
-    const aviationGeo = new THREE.SphereGeometry(0.22, 8, 8);
+    const aviationGeo = new THREE.SphereGeometry(0.22, 6, 6);
     const aviationMat = new THREE.MeshBasicMaterial({ color: '#FF1744' });
-    disposables.push(megaMat, aviationGeo, aviationMat);
+    disposables.push(megaMat, ...bandMats, aviationGeo, aviationMat);
 
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 18; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const x = side * (22 + (i % 3) * 5.5);
-      const z = 20 - Math.floor(i / 2) * 7.2;
+      const z = 20 - Math.floor(i / 2) * 7.8;
       const h = 24 + ((i * 13) % 24);
       const w = 7 + (i % 3) * 2.5;
       const d = 7 + ((i * 5) % 4);
@@ -768,14 +742,11 @@ export function CyberpunkCity({
       scene.add(tower);
       disposables.push(geo);
 
-      // Horizontal corporate neon crown band
-      const bandColor = megaStripColors[i % megaStripColors.length];
       const bandGeo = new THREE.BoxGeometry(w + 0.2, 0.35, d + 0.2);
-      const bandMat = new THREE.MeshBasicMaterial({ color: bandColor });
-      const band = new THREE.Mesh(bandGeo, bandMat);
+      const band = new THREE.Mesh(bandGeo, bandMats[i % bandMats.length]);
       band.position.set(x, h - 2.2, z);
       scene.add(band);
-      disposables.push(bandGeo, bandMat);
+      disposables.push(bandGeo);
 
       const avLight = new THREE.Mesh(aviationGeo, aviationMat);
       avLight.position.set(x, h + 0.4, z);
@@ -783,14 +754,14 @@ export function CyberpunkCity({
       aviationLights.push(avLight);
     }
 
-    // Arasaka-inspired monolithic end-of-street citadel towers
-    for (let i = 0; i < 11; i++) {
-      const isCenter = i === 5;
+    // End-of-street Arasaka Citadel Towers
+    for (let i = 0; i < 9; i++) {
+      const isCenter = i === 4;
       const h = isCenter ? 54 : 24 + (i % 4) * 8;
-      const w = isCenter ? 11 : 6.5;
+      const w = isCenter ? 11 : 7;
       const geo = new THREE.BoxGeometry(w, h, 8);
       const mesh = new THREE.Mesh(geo, megaMat);
-      mesh.position.set(-32 + i * 6.4, h / 2, -56 - (i % 3) * 5);
+      mesh.position.set(-28 + i * 7, h / 2, -56 - (i % 3) * 5);
       scene.add(mesh);
       disposables.push(geo);
 
@@ -804,39 +775,31 @@ export function CyberpunkCity({
       }
     }
 
-    // Flying Spinners (Aerial Vehicles) cruising overhead
+    // Flying Spinners (Aerial Vehicles)
     const spinners: { group: THREE.Group; speed: number; minZ: number; maxZ: number }[] = [];
     const hullGeo = new THREE.BoxGeometry(0.95, 0.36, 2.3);
-    const hullMat = new THREE.MeshStandardMaterial({
-      color: '#181d2c',
-      metalness: 0.85,
-      roughness: 0.2,
-    });
+    const hullMat = new THREE.MeshLambertMaterial({ color: '#1b2133' });
     const tailGeo = new THREE.BoxGeometry(0.75, 0.14, 0.2);
-    disposables.push(hullGeo, hullMat, tailGeo);
+    const cyanThruster = new THREE.MeshBasicMaterial({ color: '#00F0FF' });
+    const magThruster = new THREE.MeshBasicMaterial({ color: '#FF0055' });
+    const headLightMat = new THREE.MeshBasicMaterial({ color: '#FCEE0A' });
+    disposables.push(hullGeo, hullMat, tailGeo, cyanThruster, magThruster, headLightMat);
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 8; i++) {
       const spGroup = new THREE.Group();
-      const hull = new THREE.Mesh(hullGeo, hullMat);
-      spGroup.add(hull);
-
+      spGroup.add(new THREE.Mesh(hullGeo, hullMat));
       const dir = i % 2 === 0 ? 1 : -1;
-      const thrusterColor = dir > 0 ? '#00F0FF' : '#FF0055';
-      const tailMat = new THREE.MeshBasicMaterial({ color: thrusterColor });
-      const tail = new THREE.Mesh(tailGeo, tailMat);
+      const tail = new THREE.Mesh(tailGeo, dir > 0 ? cyanThruster : magThruster);
       tail.position.set(0, 0, -dir * 1.18);
       spGroup.add(tail);
-
-      const headMat = new THREE.MeshBasicMaterial({ color: '#FCEE0A' });
-      const head = new THREE.Mesh(tailGeo, headMat);
+      const head = new THREE.Mesh(tailGeo, headLightMat);
       head.position.set(0, -0.04, dir * 1.16);
       spGroup.add(head);
-      disposables.push(tailMat, headMat);
 
       spGroup.position.set(
         (i % 2 === 0 ? -1 : 1) * (2.2 + (i % 3) * 1.5),
         8.2 + (i % 4) * 2.4,
-        24 - i * 8
+        24 - i * 9
       );
       scene.add(spGroup);
       spinners.push({
@@ -847,8 +810,8 @@ export function CyberpunkCity({
       });
     }
 
-    // Falling neon rain
-    const rainCount = 850;
+    // Rain particles (lightweight count)
+    const rainCount = 240;
     const rainPos = new Float32Array(rainCount * 3);
     for (let i = 0; i < rainCount; i++) {
       rainPos[i * 3] = (Math.random() - 0.5) * 32;
@@ -859,9 +822,9 @@ export function CyberpunkCity({
     rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
     const rainMat = new THREE.PointsMaterial({
       color: '#7ef3ff',
-      size: 0.12,
+      size: 0.16,
       transparent: true,
-      opacity: 0.44,
+      opacity: 0.45,
     });
     const rain = new THREE.Points(rainGeo, rainMat);
     scene.add(rain);
@@ -895,6 +858,7 @@ export function CyberpunkCity({
         movedDist += Math.abs(dx) + Math.abs(e.clientY - pointerDownPos.y);
         dragYawRef.current = Math.max(-2.8, Math.min(2.8, dragYawRef.current - dx * 0.008));
         pointerDownPos = { x: e.clientX, y: e.clientY };
+        kickLoopRef.current?.();
       }
       const hit = getHit(e.clientX, e.clientY);
       setHoveredId(hit ? hit.eventId : null);
@@ -908,7 +872,7 @@ export function CyberpunkCity({
           if (focusedIdxRef.current === hit.index) {
             onEnterRef.current(hit.eventId);
           } else {
-            scrollToZone(hit.index);
+            scrollToZoneRef.current(hit.index);
           }
         }
       }
@@ -930,16 +894,20 @@ export function CyberpunkCity({
     };
     window.addEventListener('resize', onResize);
 
-    const currentCamPos = new THREE.Vector3(2.1, 3.8, 28.6);
-    const currentLookAt = new THREE.Vector3(-6.5, 3.9, 17.7);
+    const currentCamPos = new THREE.Vector3(2.1, 3.85, 28.6);
+    const currentLookAt = new THREE.Vector3(-6.5, 3.95, 17.7);
+    const desiredPos = new THREE.Vector3();
+    const desiredLook = new THREE.Vector3();
     let lastTime = performance.now();
     let rafId = 0;
+    let running = false;
 
-    const animate = (now: number) => {
+    const shouldRun = () => visibleRef.current && !document.hidden;
+
+    const renderFrame = (now: number) => {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      // Continuous interpolation along the 9-building avenue driven by scrollProgressRef
       const posFloat = scrollProgressRef.current * (buildingNodes.length - 1);
       const idx0 = Math.floor(posFloat);
       const idx1 = Math.min(buildingNodes.length - 1, idx0 + 1);
@@ -948,48 +916,51 @@ export function CyberpunkCity({
       const n0 = buildingNodes[idx0] || buildingNodes[0];
       const n1 = buildingNodes[idx1] || buildingNodes[0];
 
-      const targetX = THREE.MathUtils.lerp(n0.focusX, n1.focusX, alpha) + dragYawRef.current;
-      const targetZ = THREE.MathUtils.lerp(n0.focusZ, n1.focusZ, alpha);
-      const lookX = THREE.MathUtils.lerp(n0.lookX, n1.lookX, alpha) + dragYawRef.current * 0.65;
-      const lookZ = THREE.MathUtils.lerp(n0.lookZ, n1.lookZ, alpha);
+      desiredPos.set(
+        THREE.MathUtils.lerp(n0.focusX, n1.focusX, alpha) + dragYawRef.current,
+        3.85,
+        THREE.MathUtils.lerp(n0.focusZ, n1.focusZ, alpha)
+      );
+      desiredLook.set(
+        THREE.MathUtils.lerp(n0.lookX, n1.lookX, alpha) + dragYawRef.current * 0.65,
+        3.95,
+        THREE.MathUtils.lerp(n0.lookZ, n1.lookZ, alpha)
+      );
 
-      const lerpAlpha = 1 - Math.exp(-7 * dt);
-      currentCamPos.lerp(new THREE.Vector3(targetX, 3.85, targetZ), lerpAlpha);
-      currentLookAt.lerp(new THREE.Vector3(lookX, 3.95, lookZ), lerpAlpha);
+      const lerpAlpha = 1 - Math.exp(-8 * dt);
+      currentCamPos.lerp(desiredPos, lerpAlpha);
+      currentLookAt.lerp(desiredLook, lerpAlpha);
       camera.position.copy(currentCamPos);
       camera.lookAt(currentLookAt);
+
+      const activeNode = buildingNodes[focusedIdxRef.current] || buildingNodes[0];
+      activeSpotLight.position.lerp(activeNode.spotPos, lerpAlpha);
+      activeSpotLight.color.set(activeNode.event.accentHex);
 
       buildingNodes.forEach((node) => {
         const isActive = node.index === focusedIdxRef.current;
         const isHover = hoveredIdRef.current === node.event.id;
 
-        if (!pausedRef.current) {
+        if (!pausedRef.current && !prefersReduced) {
           node.beacon.rotation.y += dt * (isActive || isHover ? 2.8 : 1.1);
           node.holoRing.rotation.z += dt * 1.4;
-          node.beacon.position.y += Math.sin(now * 0.003 + node.index) * 0.003;
         }
-
-        node.spotLight.intensity = isActive ? 34 : isHover ? 26 : 14;
         node.auraMat.opacity = isActive ? 0.48 : isHover ? 0.36 : 0.16;
       });
 
-      if (!pausedRef.current) {
-        // Monorail glide
+      if (!pausedRef.current && !prefersReduced) {
         trainGroup.position.x += 12 * dt;
         if (trainGroup.position.x > 36) trainGroup.position.x = -36;
 
-        // Aerial spinners
         for (const sp of spinners) {
           sp.group.position.z += sp.speed * dt;
           if (sp.group.position.z > sp.maxZ) sp.group.position.z = sp.minZ;
           if (sp.group.position.z < sp.minZ) sp.group.position.z = sp.maxZ;
         }
 
-        // Aviation rooftop strobes (slow gentle pulse)
         const pulseScale = 0.75 + 0.5 * Math.sin(now * 0.004);
         aviationLights.forEach((l) => l.scale.setScalar(pulseScale));
 
-        // Rain
         const pos = rainGeo.attributes.position as THREE.BufferAttribute;
         for (let i = 0; i < rainCount; i++) {
           let y = pos.getY(i) - 18 * dt;
@@ -1000,13 +971,62 @@ export function CyberpunkCity({
       }
 
       renderer?.render(scene, camera);
+    };
+
+    const animate = (now: number) => {
+      if (!shouldRun()) {
+        running = false;
+        return;
+      }
+      renderFrame(now);
+
+      if (!pausedRef.current && !prefersReduced) {
+        rafId = requestAnimationFrame(animate);
+      } else {
+        // Still allow one frame if scrolling/dragging when paused
+        const stillMoving =
+          currentCamPos.distanceToSquared(desiredPos) > 0.002;
+        if (stillMoving) {
+          rafId = requestAnimationFrame(animate);
+        } else {
+          running = false;
+        }
+      }
+    };
+
+    const startLoop = () => {
+      if (running || !shouldRun()) return;
+      running = true;
+      lastTime = performance.now();
       rafId = requestAnimationFrame(animate);
     };
 
-    rafId = requestAnimationFrame(animate);
+    kickLoopRef.current = startLoop;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visibleRef.current = entry.isIntersecting;
+        if (entry.isIntersecting) {
+          startLoop();
+        }
+      },
+      { rootMargin: '200px' }
+    );
+    io.observe(section);
+
+    const onVisChange = () => {
+      if (!document.hidden) startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+
+    // Render initial static frame
+    renderFrame(performance.now());
 
     return () => {
       cancelAnimationFrame(rafId);
+      kickLoopRef.current = null;
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVisChange);
       dom.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
@@ -1015,7 +1035,7 @@ export function CyberpunkCity({
       renderer?.dispose();
       if (dom.parentNode === container) container.removeChild(dom);
     };
-  }, [scrollToZone]);
+  }, []);
 
   const activeEvent = CYBER_EVENTS[focusedIndex] || CYBER_EVENTS[0];
   const activeOperative = getCharacterByEventId(activeEvent.id);
@@ -1055,10 +1075,7 @@ export function CyberpunkCity({
             <div className="ck-scroll-gauge ck-mono" aria-label="Avenue scroll progress">
               <span>AVENUE DEPTH</span>
               <div className="ck-scroll-bar">
-                <div
-                  className="ck-scroll-bar-fill"
-                  style={{ width: `${Math.round(scrollProgress * 100)}%` }}
-                />
+                <div ref={scrollFillRef} className="ck-scroll-bar-fill" />
               </div>
               <strong>{activeEvent.order}/09</strong>
             </div>
@@ -1078,13 +1095,9 @@ export function CyberpunkCity({
                 <Sparkles size={13} aria-hidden="true" />
                 <span>
                   {hoveredEvent
-                    ? `TARGET LOCKED: ${hoveredEvent.buildingName}`
+                    ? `LOCKED: ${hoveredEvent.buildingName}`
                     : `ZONE ${activeEvent.order}/09 // ${activeEvent.buildingName}`}
                 </span>
-              </div>
-              <div className="ck-hud-hint ck-mono">
-                <MousePointerClick size={13} aria-hidden="true" />
-                <span>SCROLL TO GLIDE • DRAG TO LOOK • CLICK TO ENTER</span>
               </div>
             </div>
 
@@ -1096,26 +1109,17 @@ export function CyberpunkCity({
               aria-live="polite"
             >
               <div className="ck-focus-meta ck-mono">
-                <span>{activeEvent.districtTag}</span>
+                <span>GIG {activeEvent.order}</span>
                 <span>{activeEvent.date}</span>
               </div>
               <div className="ck-focus-operative">
                 <img src={activeOperative.imageUrl} alt="" />
                 <div className="ck-mono">
-                  <span>LEAD: {activeOperative.name.toUpperCase()}</span>
-                  <small>{activeOperative.codename}</small>
+                  <span>{activeOperative.name.toUpperCase()}</span>
                 </div>
               </div>
               <h3 className="ck-focus-title ck-display">{activeEvent.title}</h3>
-              <p className="ck-focus-building ck-mono">{activeEvent.buildingName}</p>
-              <p className="ck-focus-desc">{activeEvent.shortDesc}</p>
-              <div className="ck-focus-venue ck-mono">
-                <MapPin size={14} aria-hidden="true" />
-                <span>
-                  {activeEvent.venue} • {activeEvent.time}
-                </span>
-              </div>
-              <div className="ck-focus-actions">
+              <div className="ck-focus-actions" style={{ marginTop: '0.75rem' }}>
                 <button
                   type="button"
                   className="ck-btn ck-btn-yellow"

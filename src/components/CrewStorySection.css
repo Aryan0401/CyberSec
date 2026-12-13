@@ -10,7 +10,7 @@
 
 .ck-accent-yellow {
   color: var(--edge-yellow);
-  font-style: italic;
+  font-style: normal;
 }
 
 .ck-crew-top {
@@ -267,10 +267,10 @@
   position: absolute;
   top: 18%;
   left: 50%;
-  transform: translateX(-50%) skewX(-10deg);
-  font-size: clamp(2.8rem, 5.5vw, 4.6rem);
-  font-weight: 900;
-  font-style: italic;
+  transform: translateX(-50%) skewX(-6deg);
+  font-size: clamp(2.4rem, 5vw, 4.1rem);
+  font-weight: 400;
+  font-style: normal;
   letter-spacing: 0.06em;
   white-space: nowrap;
   color: transparent;
@@ -304,17 +304,16 @@
   pointer-events: none;
   user-select: none;
   z-index: 2;
-  opacity: 0.3;
+  opacity: 0.24;
+  will-change: transform, opacity;
 }
 
 .ck-crew-ghost-a {
   transform: translate(calc(-50% - 14px), -4px);
-  filter: drop-shadow(0 0 12px var(--char-secondary)) hue-rotate(140deg) saturate(2);
 }
 
 .ck-crew-ghost-b {
   transform: translate(calc(-50% + 14px), 3px);
-  filter: drop-shadow(0 0 12px var(--char-accent)) hue-rotate(-35deg) saturate(2);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -356,7 +355,6 @@
   max-width: 92%;
   object-fit: contain;
   object-position: bottom center;
-  filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.9));
 }
 
 .ck-crew-eq {
@@ -401,6 +399,7 @@
   position: absolute;
   right: 1rem;
   bottom: 0.6rem;
+  font-family: var(--font-condensed);
   font-size: 3.4rem;
   font-weight: 900;
   font-style: italic;
@@ -430,10 +429,10 @@
 }
 
 .ck-crew-name {
-  font-size: clamp(2.1rem, 4.4vw, 3.2rem);
-  font-weight: 900;
-  font-style: italic;
-  line-height: 0.96;
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.04;
   color: var(--text-primary);
 }
 

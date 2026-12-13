@@ -71,7 +71,7 @@ export function CountdownTimer() {
       <div className="ck-countdown-grid">
         {units.map((unit) => (
           <div key={unit.label} className="ck-countdown-cell ck-chamfer-sm">
-            <span className="ck-countdown-val ck-display">{unit.value}</span>
+            <span className="ck-countdown-val ck-heading">{unit.value}</span>
             <span className="ck-countdown-lbl ck-mono">{unit.label}</span>
           </div>
         ))}

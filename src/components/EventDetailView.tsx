@@ -15,7 +15,6 @@ import {
   Sparkles,
   Terminal,
   Unlock,
-  Users,
   Zap,
 } from 'lucide-react';
 import { CYBER_EVENTS, type CtfChallenge, type CyberEvent, type EventId } from '../data/events';
@@ -287,7 +286,7 @@ export function EventDetailView({
               >
                 {event.title}
               </h2>
-              <p className="ck-detail-desc">{event.fullDesc}</p>
+              <p className="ck-detail-desc">{event.shortDesc}</p>
 
               <div className="ck-detail-pills ck-mono">
                 <span>
@@ -302,10 +301,6 @@ export function EventDetailView({
                   <MapPin size={14} aria-hidden="true" />
                   {event.venue}
                 </span>
-                <span>
-                  <Users size={14} aria-hidden="true" />
-                  {event.teamSize}
-                </span>
               </div>
             </div>
 
@@ -318,20 +313,16 @@ export function EventDetailView({
                 />
                 <div>
                   <span className="ck-mono ck-reg-box-tag">
-                    {operative.epCode} // CREW LEAD
+                    {operative.epCode} // LEAD
                   </span>
                   <strong className="ck-heading ck-detail-op-name">
                     {operative.name}
                   </strong>
-                  <small className="ck-mono ck-detail-op-role">
-                    {operative.role}
-                  </small>
                 </div>
               </div>
               <p className="ck-reg-audience">
-                <strong>Crew Fit:</strong> {event.audience}
+                <strong>Format:</strong> {event.teamSize}
               </p>
-              <p className="ck-reg-note">{event.registrationInfo}</p>
               {event.registerable ? (
                 <button
                   type="button"
@@ -507,71 +498,28 @@ export function EventDetailView({
           </div>
         )}
 
-        {/* Standard Highlights, Outcomes / Prerequisites / Rules & Schedule */}
+        {/* Compact Intel & Schedule */}
         <div className="ck-detail-columns">
           <div className="ck-detail-panel ck-chamfer-sm">
-            <h3 className="ck-panel-title ck-display">MISSION HIGHLIGHTS</h3>
+            <h3 className="ck-panel-title ck-display">KEY INTEL</h3>
             <ul className="ck-check-list">
-              {event.highlights.map((item) => (
+              {event.highlights.slice(0, 4).map((item) => (
                 <li key={item}>
                   <CheckCircle2 size={16} aria-hidden="true" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
-
-            {event.outcomes && (
-              <>
-                <h4 className="ck-panel-sub ck-display">LEARNING OUTCOMES</h4>
-                <ul className="ck-check-list">
-                  {event.outcomes.map((item) => (
-                    <li key={item}>
-                      <CheckCircle2 size={16} aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-
-            {event.prerequisites && (
-              <>
-                <h4 className="ck-panel-sub ck-display">PREREQUISITES</h4>
-                <ul className="ck-check-list">
-                  {event.prerequisites.map((item) => (
-                    <li key={item}>
-                      <CheckCircle2 size={16} aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-
-            {event.rules && (
-              <>
-                <h4 className="ck-panel-sub ck-display">RULES &amp; ENGAGEMENT</h4>
-                <ul className="ck-check-list">
-                  {event.rules.map((item) => (
-                    <li key={item}>
-                      <ShieldAlert size={16} aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
           </div>
 
           <div className="ck-detail-panel ck-chamfer-sm">
-            <h3 className="ck-panel-title ck-display">TIMELINE &amp; SCHEDULE</h3>
+            <h3 className="ck-panel-title ck-display">TIMELINE</h3>
             <div className="ck-timeline">
               {event.schedule.map((slot) => (
                 <div key={slot.time + slot.title} className="ck-timeline-item">
                   <span className="ck-timeline-time ck-mono">{slot.time}</span>
                   <div>
                     <h4 className="ck-heading">{slot.title}</h4>
-                    <p>{slot.detail}</p>
                   </div>
                 </div>
               ))}

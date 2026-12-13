@@ -51,9 +51,9 @@
 
 .ck-section-title {
   font-size: clamp(1.75rem, 3.8vw, 2.75rem);
-  font-weight: 900;
-  font-style: italic;
-  line-height: 1.02;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.05;
   color: var(--text-primary);
 }
 
@@ -92,9 +92,12 @@
 }
 
 .ck-scroll-bar-fill {
+  width: 100%;
   height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
   background: linear-gradient(90deg, var(--edge-yellow), var(--neon-magenta));
-  transition: width 0.08s linear;
+  will-change: transform;
 }
 
 .ck-city-viewport-wrap {
@@ -141,11 +144,10 @@
   padding: 0.4rem 0.8rem;
   font-size: 0.7rem;
   letter-spacing: 0.1em;
-  background: rgba(7, 7, 11, 0.85);
+  background: rgba(7, 7, 11, 0.92);
   border: 1px solid rgba(252, 238, 10, 0.35);
   color: var(--edge-yellow);
   border-radius: 4px;
-  backdrop-filter: blur(8px);
 }
 
 .ck-hud-hint {
@@ -160,10 +162,9 @@
   z-index: 5;
   width: min(calc(100% - 2rem), 400px);
   padding: 1.05rem 1.2rem;
-  background: rgba(7, 7, 11, 0.9);
+  background: rgba(7, 7, 11, 0.95);
   border: 1px solid var(--zone-accent, var(--edge-yellow));
-  backdrop-filter: blur(12px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.82), 0 0 28px rgba(0, 240, 255, 0.12);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.82);
   transition: left 0.25s ease, right 0.25s ease;
 }
 
@@ -223,10 +224,10 @@
 }
 
 .ck-focus-title {
-  font-size: 1.65rem;
-  font-weight: 900;
-  font-style: italic;
-  line-height: 1.05;
+  font-size: 1.55rem;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.08;
   color: var(--text-primary);
 }
 
@@ -306,13 +307,12 @@
   align-items: center;
   gap: 0.45rem;
   padding: 0.42rem 0.78rem;
-  background: rgba(7, 7, 11, 0.88);
+  background: rgba(7, 7, 11, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: var(--text-secondary);
   font-size: 0.7rem;
   border-radius: 4px;
   cursor: pointer;
-  backdrop-filter: blur(8px);
   transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 

@@ -32,7 +32,8 @@
   --border-purple: rgba(157, 78, 221, 0.4);
 
   /* Authentic Anime / Industrial Editorial Typography */
-  --font-display: 'Barlow Condensed', 'Chakra Petch', system-ui, sans-serif;
+  --font-display: 'Roguepunk', 'Barlow Condensed', 'Chakra Petch', system-ui, sans-serif;
+  --font-condensed: 'Barlow Condensed', 'Chakra Petch', system-ui, sans-serif;
   --font-heading: 'Chakra Petch', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;

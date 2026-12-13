@@ -126,6 +126,7 @@ export function App() {
           onExploreCrew={() => scrollToElement('crew-story')}
           onOpenRegister={() => handleOpenRegister(null)}
           motionPaused={motionPaused}
+          splashVisible={showSplash}
         />
 
         <CrewStorySection onSelectEvent={handleSelectEvent} motionPaused={motionPaused} />

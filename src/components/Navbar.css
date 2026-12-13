@@ -44,9 +44,9 @@
 }
 
 .ck-brand-text strong {
-  font-size: 1.25rem;
-  font-style: italic;
-  font-weight: 900;
+  font-size: 1.2rem;
+  font-style: normal;
+  font-weight: 400;
   color: var(--edge-yellow);
   letter-spacing: 0.06em;
 }

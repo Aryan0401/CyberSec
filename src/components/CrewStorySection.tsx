@@ -9,17 +9,11 @@ interface CrewStorySectionProps {
   motionPaused?: boolean;
 }
 
-const STORY_ACTS = [
-  { act: 'ACT I', label: 'IGNITION', detail: 'Inauguration & New Blood' },
-  { act: 'ACT II', label: 'DEEP DIVE', detail: 'Linux Deck & API Breach' },
-  { act: 'ACT III', label: 'THE HEIST', detail: 'QuestCon CTF & Vault 404' },
-  { act: 'ACT IV', label: 'AFTERLIFE', detail: 'Neon Stage & Valedictory' },
-];
-
 const KATAKANA_GLYPHS = 'アイウエオカキクケコサシスセソタチツテト0179XZ';
 
 export function CrewStorySection({ onSelectEvent, motionPaused = false }: CrewStorySectionProps) {
   const [selectedId, setSelectedId] = useState(EDGERUNNER_CHARACTERS[0].id);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const fxCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeChar =
@@ -74,10 +68,12 @@ export function CrewStorySection({ onSelectEvent, motionPaused = false }: CrewSt
     }));
 
     let raf = 0;
+    let running = false;
+    let visible = false;
     let last = performance.now();
     let gridPhase = 0;
 
-    const draw = (now: number) => {
+    const drawFrame = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
@@ -162,46 +158,65 @@ export function CrewStorySection({ onSelectEvent, motionPaused = false }: CrewSt
         ctx.fillRect(sp.x * w, sp.y * h, sp.size, sp.size * 2.2);
       }
       ctx.restore();
-
-      if (!motionPaused && !prefersReduced) {
-        raf = requestAnimationFrame(draw);
-      }
     };
 
-    raf = requestAnimationFrame(draw);
+    const tick = (now: number) => {
+      if (!visible || document.hidden || motionPaused || prefersReduced) {
+        running = false;
+        return;
+      }
+      drawFrame(now);
+      raf = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (running || !visible || document.hidden || motionPaused || prefersReduced) return;
+      running = true;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+
+    drawFrame(performance.now());
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) startLoop();
+      },
+      { rootMargin: '120px' }
+    );
+    if (sectionRef.current) io.observe(sectionRef.current);
+
+    const onVisChange = () => {
+      if (!document.hidden) startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVisChange);
       window.removeEventListener('resize', resize);
     };
   }, [activeChar.accentHex, activeChar.secondaryHex, motionPaused]);
 
   return (
     <section
+      ref={sectionRef}
       id="crew-story"
       className="ck-crew-section"
       aria-label="Edgerunners Crew and Storyline"
     >
       <div className="ck-container">
-        {/* Compact Header + Storyline Strip */}
         <div className="ck-crew-top">
           <div>
             <p className="ck-section-kicker ck-mono">
               <Flame size={14} aria-hidden="true" />
-              <span>NIGHT CITY STORYLINE // 48-HOUR GIG</span>
+              <span>NIGHT CITY CREW // SELECT OPERATIVE</span>
             </p>
             <h2 className="ck-section-title ck-display">
-              ASSEMBLE THE <span className="ck-accent-yellow">EDGERUNNERS</span>
+              THE <span className="ck-accent-yellow">EDGERUNNERS</span>
             </h2>
-          </div>
-
-          <div className="ck-acts-strip" aria-label="4-Act Event Storyline">
-            {STORY_ACTS.map((item) => (
-              <div key={item.act} className="ck-act-pill">
-                <span className="ck-mono ck-act-num">{item.act}</span>
-                <strong className="ck-heading">{item.label}</strong>
-                <small>{item.detail}</small>
-              </div>
-            ))}
           </div>
         </div>
 
@@ -340,31 +355,11 @@ export function CrewStorySection({ onSelectEvent, motionPaused = false }: CrewSt
               {activeChar.quote}
             </blockquote>
 
-            <p className="ck-crew-beat">{activeChar.storyBeat}</p>
-
-            {/* Visual Cyberware Loadout Bars */}
-            <div className="ck-crew-stats">
-              {activeChar.stats.map((st) => (
-                <div key={st.label} className="ck-stat-row">
-                  <div className="ck-stat-label ck-mono">
-                    <span>{st.label}</span>
-                    <span>{st.value}%</span>
-                  </div>
-                  <div className="ck-stat-track">
-                    <div
-                      className="ck-stat-fill"
-                      style={{ width: `${st.value}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-
             {/* Direct Assigned Event Launchers */}
             <div className="ck-crew-gigs">
               <span className="ck-crew-gigs-label ck-mono">
                 <Shield size={13} aria-hidden="true" />
-                ASSIGNED SECTOR GIGS — CLICK TO DEPLOY
+                ASSIGNED GIGS
               </span>
               <div className="ck-crew-gig-list">
                 {assignedEvents.map((ev) => (
