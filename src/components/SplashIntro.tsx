@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Power, Shield, SkipForward, Terminal } from 'lucide-react';
+import { PhoneCall, Radio, Shield, SkipForward, Zap } from 'lucide-react';
 import { EVENT_CONFIG } from '../config/eventConfig';
 import './SplashIntro.css';
 
@@ -8,35 +8,31 @@ interface SplashIntroProps {
   motionPaused: boolean;
 }
 
-const BOOT_LINES = [
-  '[00.04] MOUNTING KERNEL // OWASP_PCCOE_CORE_v2.6',
-  '[00.18] SYNCING NEURAL LINK :: SECTOR-07_NIGHT_GRID',
-  '[00.41] ACTIVATING CAM_01..CAM_06 SURVEILLANCE FEEDS',
-  '[00.68] DECRYPTING HOLOGRAPHIC INTERFACE... OK',
-  '[00.92] STATUS: READY FOR OPERATOR INITIALIZATION',
+const HOLOCALL_STEPS = [
+  'LINKING KIROSHI OPTICS // SECTOR-07',
+  'INCOMING HOLOCALL: MAINE [CREW FIXER]',
+  'GIG CONFIRMED: 48H NIGHT CITY HEIST // 9 SECTORS LIVE',
 ];
 
 export function SplashIntro({ onEnter, motionPaused }: SplashIntroProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [videoFailed, setVideoFailed] = useState(false);
-  const [visibleLines, setVisibleLines] = useState(1);
+  const [stepIdx, setStepIdx] = useState(0);
   const [exiting, setExiting] = useState(false);
 
-  // Staggered boot telemetry lines
   useEffect(() => {
     const timers: number[] = [];
-    BOOT_LINES.forEach((_, idx) => {
+    HOLOCALL_STEPS.forEach((_, idx) => {
       if (idx === 0) return;
       const t = window.setTimeout(() => {
-        setVisibleLines((prev) => Math.max(prev, idx + 1));
-      }, idx * 550);
+        setStepIdx(idx);
+      }, idx * 850);
       timers.push(t);
     });
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, []);
 
-  // Control video playback if motion is paused
   useEffect(() => {
     const vid = videoRef.current;
     if (!vid || videoFailed) return;
@@ -44,13 +40,11 @@ export function SplashIntro({ onEnter, motionPaused }: SplashIntroProps) {
       vid.pause();
     } else if (!vid.ended) {
       vid.play().catch(() => {
-        // Autoplay blocked or unsupported -> fallback to animated canvas/image
         setVideoFailed(true);
       });
     }
   }, [motionPaused, videoFailed]);
 
-  // Procedural animated cyberpunk grid fallback (runs when video is unavailable or as subtle overlay)
   useEffect(() => {
     if (!videoFailed) return;
     const canvas = canvasRef.current;
@@ -72,11 +66,10 @@ export function SplashIntro({ onEnter, motionPaused }: SplashIntroProps) {
       t += motionPaused ? 0 : 0.018;
       const w = canvas.width;
       const h = canvas.height;
-      ctx.fillStyle = '#050608';
+      ctx.fillStyle = '#07070b';
       ctx.fillRect(0, 0, w, h);
 
-      // Perspective cyber grid
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+      ctx.strokeStyle = 'rgba(252, 238, 10, 0.12)';
       ctx.lineWidth = 1;
       const horizon = h * 0.56;
       for (let i = -10; i <= 10; i++) {
@@ -86,7 +79,7 @@ export function SplashIntro({ onEnter, motionPaused }: SplashIntroProps) {
         ctx.stroke();
       }
       for (let r = 0; r < 12; r++) {
-        const p = ((r / 12 + (t * 0.25) % (1 / 12)) % 1);
+        const p = (r / 12 + ((t * 0.25) % (1 / 12))) % 1;
         const y = horizon + Math.pow(p, 1.8) * (h - horizon);
         ctx.beginPath();
         ctx.moveTo(0, y);
@@ -94,11 +87,10 @@ export function SplashIntro({ onEnter, motionPaused }: SplashIntroProps) {
         ctx.stroke();
       }
 
-      // Holographic glow rings
       const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.45, w * 0.48);
-      grad.addColorStop(0, 'rgba(157, 78, 221, 0.22)');
+      grad.addColorStop(0, 'rgba(255, 0, 85, 0.2)');
       grad.addColorStop(0.5, 'rgba(0, 240, 255, 0.08)');
-      grad.addColorStop(1, 'rgba(5, 6, 8, 0)');
+      grad.addColorStop(1, 'rgba(7, 7, 11, 0)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
@@ -119,14 +111,14 @@ export function SplashIntro({ onEnter, motionPaused }: SplashIntroProps) {
     setExiting(true);
     window.setTimeout(() => {
       onEnter();
-    }, 520);
+    }, 480);
   };
 
   return (
     <div
       className={`ck-splash ${exiting ? 'is-exiting' : ''}`}
       role="region"
-      aria-label="CyberKavach System Initialization"
+      aria-label="CyberKavach Edgerunners Holocall Intro"
     >
       {/* Background Video or Fallback */}
       <div className="ck-splash-media" aria-hidden="true">
@@ -156,10 +148,10 @@ export function SplashIntro({ onEnter, motionPaused }: SplashIntroProps) {
         <div className="ck-splash-scanlines ck-scanlines" />
       </div>
 
-      {/* Top HUD Telemetry Bar */}
+      {/* Top HUD Bar */}
       <header className="ck-splash-top">
         <div className="ck-splash-org ck-mono">
-          <Shield size={16} aria-hidden="true" />
+          <Shield size={15} aria-hidden="true" />
           <span>{EVENT_CONFIG.organizerFull}</span>
         </div>
         <button
@@ -167,51 +159,86 @@ export function SplashIntro({ onEnter, motionPaused }: SplashIntroProps) {
           className="ck-splash-skip ck-mono"
           onClick={handleInitialize}
         >
-          <span>SKIP SEQUENCE</span>
+          <span>SKIP INTRO</span>
           <SkipForward size={14} aria-hidden="true" />
         </button>
       </header>
 
-      {/* Center Glitch Reveal + CTA */}
+      {/* Center Edgerunners Holocall + Logo Reveal */}
       <main className="ck-splash-center">
-        <div className="ck-splash-bootlog ck-chamfer-sm" aria-live="polite">
-          <div className="ck-splash-boothead ck-mono">
-            <Terminal size={13} aria-hidden="true" />
-            <span>TERMINAL // BOOT_SEQUENCE</span>
+        {/* Authentic Edgerunners Incoming Holocall Card (replaces generic AI boot terminal) */}
+        <div className="ck-holocall ck-chamfer-sm" aria-live="polite">
+          <div className="ck-hazard-bar" aria-hidden="true" />
+          <div className="ck-holocall-inner">
+            <div className="ck-holocall-avatar">
+              <img
+                src="/assets/characters/maine.png"
+                alt="Maine — Crew Fixer"
+              />
+              <span className="ck-holocall-ring" aria-hidden="true" />
+            </div>
+
+            <div className="ck-holocall-body">
+              <div className="ck-holocall-meta ck-mono">
+                <span className="ck-holo-live">
+                  <PhoneCall size={12} aria-hidden="true" />
+                  INCOMING HOLOCALL // 着信
+                </span>
+                <span className="ck-holo-id">FREQ 107.3 // NC-GRID</span>
+              </div>
+
+              <p className="ck-holocall-quote ck-heading">
+                &ldquo;Sector-07 is wide open, choom. Crew’s waiting—jack in.&rdquo;
+              </p>
+
+              <div className="ck-holocall-status ck-mono">
+                <Radio size={13} aria-hidden="true" />
+                <span>{HOLOCALL_STEPS[stepIdx]}</span>
+              </div>
+            </div>
+
+            <div className="ck-holo-wave" aria-hidden="true">
+              {[0.45, 0.9, 0.6, 1, 0.5, 0.85, 0.4].map((h, i) => (
+                <i
+                  key={i}
+                  style={{ '--h': h, '--i': i } as React.CSSProperties}
+                />
+              ))}
+            </div>
           </div>
-          <ul className="ck-boot-list ck-mono">
-            {BOOT_LINES.slice(0, visibleLines).map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
         </div>
 
         <div className="ck-splash-brand">
-          <p className="ck-splash-kicker ck-mono">OWASP PCCOE PRESENTS</p>
+          <p className="ck-splash-kicker ck-mono">
+            サイバーカヴァチ // OWASP PCCOE PRESENTS
+          </p>
           <h1
             className="ck-splash-logo ck-display ck-glitch"
             data-text="CYBERKAVACH"
           >
             CYBERKAVACH
           </h1>
-          <p className="ck-splash-year ck-display">2026 // SECTOR-07</p>
-          <p className="ck-splash-tagline ck-heading">
-            &ldquo;{EVENT_CONFIG.taglineSplash}&rdquo;
-          </p>
+          <div className="ck-splash-subrow">
+            <span className="ck-splash-year ck-display">2026</span>
+            <span className="ck-splash-sep" aria-hidden="true">//</span>
+            <span className="ck-splash-tagline ck-heading">
+              {EVENT_CONFIG.taglineSplash}
+            </span>
+          </div>
         </div>
 
         <div className="ck-splash-actions">
           <button
             type="button"
-            className="ck-init-btn ck-display"
+            className="ck-init-btn ck-heading"
             onClick={handleInitialize}
             autoFocus
           >
-            <Power size={18} aria-hidden="true" />
-            <span>INITIALIZE SYSTEM</span>
+            <Zap size={18} aria-hidden="true" />
+            <span>JACK IN // ENTER NIGHT CITY</span>
           </button>
           <p className="ck-splash-hint ck-mono">
-            CLICK TO ENTER THE NIGHT CITY GRID
+            48H HEIST • DEC 26–27 • 9 INTERACTIVE SECTORS
           </p>
         </div>
       </main>

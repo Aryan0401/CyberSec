@@ -1,21 +1,25 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { ChevronDown, Compass, Shield, Zap } from 'lucide-react';
+import { ChevronDown, Compass, Users, Zap } from 'lucide-react';
 import { EVENT_CONFIG } from '../config/eventConfig';
+import { EDGERUNNER_CHARACTERS } from '../data/characters';
 import { CountdownTimer } from './CountdownTimer';
 import './HeroCity.css';
 
 interface HeroCityProps {
   onExploreCity: () => void;
+  onExploreCrew: () => void;
   onOpenRegister: () => void;
   motionPaused: boolean;
 }
+
+const HERO_SPOTLIGHT_IDS = ['david', 'lucy', 'rebecca'];
 
 function createBillboardTexture(
   title: string,
   subtitle: string,
   accentHex: string,
-  bgHex = '#070b12'
+  bgHex = '#07070b'
 ): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -25,8 +29,7 @@ function createBillboardTexture(
   ctx.fillStyle = bgHex;
   ctx.fillRect(0, 0, 512, 256);
 
-  // Grid lines
-  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
   ctx.lineWidth = 1;
   for (let x = 0; x < 512; x += 32) {
     ctx.beginPath();
@@ -41,26 +44,21 @@ function createBillboardTexture(
     ctx.stroke();
   }
 
-  // Border frame
   ctx.strokeStyle = accentHex;
   ctx.lineWidth = 6;
   ctx.strokeRect(10, 10, 492, 236);
 
-  // Accent bar
   ctx.fillStyle = accentHex;
   ctx.fillRect(24, 28, 12, 200);
 
-  // Title
-  ctx.fillStyle = '#F5F5F5';
-  ctx.font = 'bold 42px Orbitron, sans-serif';
-  ctx.fillText(title, 54, 108);
+  ctx.fillStyle = '#F7F8FC';
+  ctx.font = 'italic 900 48px "Barlow Condensed", sans-serif';
+  ctx.fillText(title, 54, 110);
 
-  // Subtitle
   ctx.fillStyle = accentHex;
-  ctx.font = 'bold 22px monospace';
+  ctx.font = 'bold 21px "IBM Plex Mono", monospace';
   ctx.fillText(subtitle, 54, 162);
 
-  // Scanline bar
   ctx.fillStyle = 'rgba(255,255,255,0.12)';
   ctx.fillRect(54, 192, 390, 6);
   ctx.fillStyle = accentHex;
@@ -71,9 +69,20 @@ function createBillboardTexture(
   return tex;
 }
 
-export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCityProps) {
+export function HeroCity({
+  onExploreCity,
+  onExploreCrew,
+  onOpenRegister,
+  motionPaused,
+}: HeroCityProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const pausedRef = useRef(motionPaused);
+  const [heroCharIdx, setHeroCharIdx] = useState(0);
+
+  const spotlightChars = HERO_SPOTLIGHT_IDS.map(
+    (id) => EDGERUNNER_CHARACTERS.find((c) => c.id === id) ?? EDGERUNNER_CHARACTERS[0]
+  );
+  const activeHeroChar = spotlightChars[heroCharIdx] ?? spotlightChars[0];
 
   useEffect(() => {
     pausedRef.current = motionPaused;
@@ -86,7 +95,11 @@ export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCi
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let renderer: THREE.WebGLRenderer | null = null;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false,
+        powerPreference: 'high-performance',
+      });
     } catch {
       return;
     }
@@ -100,32 +113,30 @@ export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCi
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#050608');
-    scene.fog = new THREE.FogExp2('#070a12', 0.022);
+    scene.background = new THREE.Color('#07070b');
+    scene.fog = new THREE.FogExp2('#080912', 0.022);
 
     const camera = new THREE.PerspectiveCamera(56, width / height, 0.1, 180);
     camera.position.set(0, 4.2, 22);
     camera.lookAt(0, 5.2, -25);
 
-    // Ambient + dramatic neon lights
-    scene.add(new THREE.AmbientLight('#1a2238', 1.1));
+    scene.add(new THREE.AmbientLight('#1f2438', 1.1));
 
-    const cyanLight = new THREE.PointLight('#00F0FF', 38, 65);
-    cyanLight.position.set(-10, 12, 4);
+    const yellowLight = new THREE.PointLight('#FCEE0A', 32, 65);
+    yellowLight.position.set(-10, 12, 4);
+    scene.add(yellowLight);
+
+    const magentaLight = new THREE.PointLight('#FF0055', 38, 65);
+    magentaLight.position.set(11, 11, -6);
+    scene.add(magentaLight);
+
+    const cyanLight = new THREE.PointLight('#00F0FF', 38, 75);
+    cyanLight.position.set(0, 18, -28);
     scene.add(cyanLight);
 
-    const redLight = new THREE.PointLight('#FF1744', 36, 65);
-    redLight.position.set(11, 11, -6);
-    scene.add(redLight);
-
-    const purpleLight = new THREE.PointLight('#9D4EDD', 40, 75);
-    purpleLight.position.set(0, 18, -28);
-    scene.add(purpleLight);
-
-    // Wet reflective asphalt street
     const roadGeo = new THREE.PlaneGeometry(34, 150);
     const roadMat = new THREE.MeshStandardMaterial({
-      color: '#070a0f',
+      color: '#07090e',
       metalness: 0.85,
       roughness: 0.16,
     });
@@ -134,8 +145,11 @@ export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCi
     road.position.set(0, 0, -35);
     scene.add(road);
 
-    // Neon road lane markers
-    const laneMat = new THREE.MeshBasicMaterial({ color: '#00F0FF', transparent: true, opacity: 0.65 });
+    const laneMat = new THREE.MeshBasicMaterial({
+      color: '#FCEE0A',
+      transparent: true,
+      opacity: 0.55,
+    });
     for (let z = 18; z > -85; z -= 6) {
       const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 2.6), laneMat);
       strip.rotation.x = -Math.PI / 2;
@@ -143,15 +157,17 @@ export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCi
       scene.add(strip);
     }
 
-    // Sidewalk curbs
-    const curbMat = new THREE.MeshStandardMaterial({ color: '#0e141f', metalness: 0.5, roughness: 0.4 });
+    const curbMat = new THREE.MeshStandardMaterial({
+      color: '#0e111b',
+      metalness: 0.5,
+      roughness: 0.4,
+    });
     for (const side of [-1, 1]) {
       const curb = new THREE.Mesh(new THREE.BoxGeometry(10, 0.35, 150), curbMat);
       curb.position.set(side * 12, 0.17, -35);
       scene.add(curb);
     }
 
-    // Skyscrapers with neon edge trims & holographic billboards
     const disposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [
       roadGeo,
       roadMat,
@@ -159,9 +175,9 @@ export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCi
       curbMat,
     ];
 
-    const neonColors = ['#00F0FF', '#FF1744', '#9D4EDD', '#FF2A85'];
+    const neonColors = ['#FCEE0A', '#FF0055', '#00F0FF', '#9D4EDD'];
     const buildingMat = new THREE.MeshStandardMaterial({
-      color: '#0b1019',
+      color: '#0b0e17',
       metalness: 0.65,
       roughness: 0.35,
     });
@@ -169,10 +185,10 @@ export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCi
 
     const billboards: THREE.Mesh[] = [];
     const billboardData = [
-      { title: 'CYBERKAVACH', sub: 'OWASP PCCOE 2026', accent: '#00F0FF', x: -8.6, y: 11, z: -4, ry: 0.45 },
-      { title: 'QUESTCON CTF', sub: 'EXPLOIT // DEFEND', accent: '#FF1744', x: 8.8, y: 12.5, z: -12, ry: -0.45 },
-      { title: 'SECTOR-07', sub: 'ENTER THE NETWORK', accent: '#9D4EDD', x: -9.2, y: 14, z: -26, ry: 0.35 },
-      { title: 'VAULT 404', sub: 'ESCAPE PROTOCOL', accent: '#FFB800', x: 9.0, y: 10.5, z: -34, ry: -0.35 },
+      { title: 'CYBERKAVACH', sub: 'OWASP PCCOE 2026', accent: '#FCEE0A', x: -8.6, y: 11, z: -4, ry: 0.45 },
+      { title: 'QUESTCON CTF', sub: 'SANDEVISTAN SPRINT', accent: '#FF0055', x: 8.8, y: 12.5, z: -12, ry: -0.45 },
+      { title: 'EDGERUNNERS', sub: 'SECTOR-07 HEIST', accent: '#00F0FF', x: -9.2, y: 14, z: -26, ry: 0.35 },
+      { title: 'VAULT 404', sub: 'NO BRAKES // ESCAPE', accent: '#FFB800', x: 9.0, y: 10.5, z: -34, ry: -0.35 },
     ];
 
     for (let i = 0; i < 26; i++) {
@@ -189,7 +205,6 @@ export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCi
       scene.add(mesh);
       disposables.push(geo);
 
-      // Vertical neon edge strip facing the street
       const accent = neonColors[i % neonColors.length];
       const stripMat = new THREE.MeshBasicMaterial({ color: accent });
       const stripGeo = new THREE.BoxGeometry(0.14, h * 0.86, 0.14);
@@ -198,7 +213,6 @@ export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCi
       scene.add(strip);
       disposables.push(stripGeo, stripMat);
 
-      // Street-level reflection bar
       const glowGeo = new THREE.PlaneGeometry(1.6, 0.4);
       const glowMat = new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.25 });
       const glow = new THREE.Mesh(glowGeo, glowMat);
@@ -214,7 +228,7 @@ export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCi
       const mat = new THREE.MeshBasicMaterial({
         map: tex,
         transparent: true,
-        opacity: 0.92,
+        opacity: 0.9,
         side: THREE.DoubleSide,
       });
       const mesh = new THREE.Mesh(geo, mat);
@@ -225,13 +239,12 @@ export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCi
       disposables.push(tex, geo, mat);
     }
 
-    // Light traffic streaks flying overhead
     const trafficStreaks: { mesh: THREE.Mesh; speed: number; minZ: number; maxZ: number }[] = [];
     for (let i = 0; i < 12; i++) {
-      const isCyan = i % 2 === 0;
+      const isYellow = i % 2 === 0;
       const geo = new THREE.BoxGeometry(0.12, 0.08, 3.2);
       const mat = new THREE.MeshBasicMaterial({
-        color: isCyan ? '#00F0FF' : '#FF1744',
+        color: isYellow ? '#FCEE0A' : '#FF0055',
         transparent: true,
         opacity: 0.8,
       });
@@ -240,15 +253,14 @@ export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCi
       scene.add(mesh);
       trafficStreaks.push({
         mesh,
-        speed: (isCyan ? 1 : -1) * (14 + (i % 4) * 5),
+        speed: (isYellow ? 1 : -1) * (14 + (i % 4) * 5),
         minZ: -85,
         maxZ: 26,
       });
       disposables.push(geo, mat);
     }
 
-    // Falling neon rain particles
-    const rainCount = 750;
+    const rainCount = 650;
     const rainPositions = new Float32Array(rainCount * 3);
     for (let i = 0; i < rainCount; i++) {
       rainPositions[i * 3] = (Math.random() - 0.5) * 36;
@@ -259,15 +271,14 @@ export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCi
     rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
     const rainMat = new THREE.PointsMaterial({
       color: '#7eeeff',
-      size: 0.14,
+      size: 0.13,
       transparent: true,
-      opacity: 0.5,
+      opacity: 0.42,
     });
     const rain = new THREE.Points(rainGeo, rainMat);
     scene.add(rain);
     disposables.push(rainGeo, rainMat);
 
-    // Subtle pointer parallax
     let pointerX = 0;
     let pointerY = 0;
     const onPointerMove = (e: PointerEvent) => {
@@ -294,26 +305,22 @@ export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCi
       lastTime = now;
 
       if (!prefersReduced && !pausedRef.current) {
-        // Gentle camera parallax
         const targetX = pointerX * 1.3;
         const targetY = 4.2 - pointerY * 0.6 + Math.sin(now * 0.0007) * 0.18;
         camera.position.x += (targetX - camera.position.x) * 0.04;
         camera.position.y += (targetY - camera.position.y) * 0.04;
         camera.lookAt(0, 5.2, -25);
 
-        // Hologram hover pulse
         billboards.forEach((b, idx) => {
           b.position.y += Math.sin(now * 0.0018 + idx) * 0.004;
         });
 
-        // Traffic streaks
         for (const s of trafficStreaks) {
           s.mesh.position.z += s.speed * dt;
           if (s.mesh.position.z > s.maxZ) s.mesh.position.z = s.minZ;
           if (s.mesh.position.z < s.minZ) s.mesh.position.z = s.maxZ;
         }
 
-        // Rain fall
         const pos = rainGeo.attributes.position as THREE.BufferAttribute;
         for (let i = 0; i < rainCount; i++) {
           let y = pos.getY(i) - 18 * dt;
@@ -342,69 +349,163 @@ export function HeroCity({ onExploreCity, onOpenRegister, motionPaused }: HeroCi
   }, []);
 
   return (
-    <section id="hero-sector" className="ck-hero" aria-label="CyberKavach 2026 Hero">
+    <section id="hero-sector" className="ck-hero" aria-label="CyberKavach 2026 Edgerunners Hero">
       <div ref={mountRef} className="ck-hero-canvas" aria-hidden="true" />
       <div className="ck-hero-overlay" aria-hidden="true" />
       <div className="ck-hero-scanlines ck-scanlines" aria-hidden="true" />
 
-      <div className="ck-container ck-hero-content">
-        <div className="ck-hero-badge ck-mono">
-          <Shield size={15} aria-hidden="true" />
-          <span>{EVENT_CONFIG.organizerFull} // PRESENTS</span>
+      <div className="ck-container ck-hero-grid">
+        {/* Left Editorial / Story Column */}
+        <div className="ck-hero-content">
+          <div className="ck-hero-badge ck-mono">
+            <span className="ck-badge-dot" aria-hidden="true" />
+            <span>サイバーカヴァチ // {EVENT_CONFIG.organizerFull}</span>
+          </div>
+
+          <h1 className="ck-hero-title ck-display">
+            <span className="ck-glitch" data-text="CYBERKAVACH">
+              CYBERKAVACH
+            </span>
+            <span className="ck-hero-year">2026</span>
+          </h1>
+
+          <p className="ck-hero-quote ck-heading">{EVENT_CONFIG.taglineHero}</p>
+          <p className="ck-hero-sub">{EVENT_CONFIG.subHeadingHero}</p>
+
+          <CountdownTimer />
+
+          <div className="ck-hero-ctas">
+            <button
+              type="button"
+              className="ck-btn ck-btn-yellow"
+              onClick={onOpenRegister}
+            >
+              <Zap size={16} aria-hidden="true" />
+              <span>Jack In // Register</span>
+            </button>
+
+            <button
+              type="button"
+              className="ck-btn ck-btn-cyan"
+              onClick={onExploreCrew}
+            >
+              <Users size={16} aria-hidden="true" />
+              <span>Meet The Crew</span>
+            </button>
+
+            <button
+              type="button"
+              className="ck-btn ck-btn-ghost"
+              onClick={onExploreCity}
+            >
+              <Compass size={16} aria-hidden="true" />
+              <span>3D Sector-07</span>
+            </button>
+          </div>
+
+          <div className="ck-hero-meta ck-mono">
+            <span>{EVENT_CONFIG.eventDatesLabel}</span>
+            <span aria-hidden="true">//</span>
+            <span>{EVENT_CONFIG.venue}</span>
+            <span aria-hidden="true">//</span>
+            <span>9 GIGS</span>
+          </div>
         </div>
 
-        <h1
-          className="ck-hero-title ck-display ck-glitch"
-          data-text={EVENT_CONFIG.eventName}
+        {/* Right Interactive Edgerunners Character Key-Art Stage */}
+        <div
+          className="ck-hero-stage"
+          style={{ '--hero-char-accent': activeHeroChar.accentHex } as React.CSSProperties}
         >
-          {EVENT_CONFIG.eventName}
-        </h1>
+          <div className="ck-stage-moon" aria-hidden="true" />
+          <div className="ck-stage-grid" aria-hidden="true" />
+          <div className="ck-stage-slash" aria-hidden="true" />
 
-        <p className="ck-hero-quote ck-heading">
-          &ldquo;{EVENT_CONFIG.taglineHero}&rdquo;
-        </p>
+          <svg viewBox="0 0 360 360" className="ck-hero-rings" aria-hidden="true">
+            <circle
+              cx="180"
+              cy="180"
+              r="164"
+              fill="none"
+              stroke={activeHeroChar.accentHex}
+              strokeWidth="1.5"
+              strokeDasharray="24 12 6 12"
+              opacity="0.5"
+              className="ck-hero-ring-cw"
+            />
+            <circle
+              cx="180"
+              cy="180"
+              r="134"
+              fill="none"
+              stroke={activeHeroChar.secondaryHex}
+              strokeWidth="2"
+              strokeDasharray="50 18 10 24"
+              opacity="0.45"
+              className="ck-hero-ring-ccw"
+            />
+          </svg>
 
-        <p className="ck-hero-sub">{EVENT_CONFIG.subHeadingHero}</p>
+          <div className="ck-stage-watermark ck-display" aria-hidden="true">
+            {activeHeroChar.codename}
+          </div>
 
-        <CountdownTimer />
+          {/* Sandevistan chromatic ghost trail */}
+          <img
+            src={activeHeroChar.imageUrl}
+            alt=""
+            aria-hidden="true"
+            className="ck-hero-char-ghost ck-ghost-cyan"
+          />
+          <img
+            src={activeHeroChar.imageUrl}
+            alt=""
+            aria-hidden="true"
+            className="ck-hero-char-ghost ck-ghost-magenta"
+          />
+          <img
+            src={activeHeroChar.imageUrl}
+            alt={`${activeHeroChar.name} — ${activeHeroChar.role}`}
+            className="ck-hero-char-main"
+          />
 
-        <div className="ck-hero-ctas">
-          <button
-            type="button"
-            className="ck-btn ck-btn-cyan"
-            onClick={onExploreCity}
-          >
-            <Compass size={17} aria-hidden="true" />
-            <span>Explore the City</span>
-          </button>
+          {/* Compact Character HUD Tag + Switcher */}
+          <div className="ck-hero-char-hud ck-chamfer-sm">
+            <div className="ck-char-hud-info">
+              <span className="ck-mono ck-char-hud-ep">
+                {activeHeroChar.epCode} // {activeHeroChar.jpName}
+              </span>
+              <strong className="ck-heading">{activeHeroChar.name}</strong>
+              <small className="ck-mono">{activeHeroChar.role}</small>
+            </div>
 
-          <button
-            type="button"
-            className="ck-btn ck-btn-red"
-            onClick={onOpenRegister}
-          >
-            <Zap size={17} aria-hidden="true" />
-            <span>Register Now</span>
-          </button>
-        </div>
-
-        <div className="ck-hero-meta ck-mono">
-          <span>{EVENT_CONFIG.venue}</span>
-          <span aria-hidden="true">•</span>
-          <span>9 INTERACTIVE ZONES</span>
-          <span aria-hidden="true">•</span>
-          <span>2 DAYS OF CYBER WARFARE</span>
+            <div className="ck-char-hud-tabs" role="tablist" aria-label="Spotlight Edgerunner">
+              {spotlightChars.map((ch, idx) => (
+                <button
+                  key={ch.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === heroCharIdx}
+                  className={`ck-char-dot-btn ck-mono ${idx === heroCharIdx ? 'is-active' : ''}`}
+                  style={{ '--dot-accent': ch.accentHex } as React.CSSProperties}
+                  onClick={() => setHeroCharIdx(idx)}
+                >
+                  {ch.name.split(' ')[0]}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
       <button
         type="button"
         className="ck-scroll-indicator ck-mono"
-        onClick={onExploreCity}
-        aria-label="Scroll down to explore the cyberpunk city"
+        onClick={onExploreCrew}
+        aria-label="Scroll down to meet the Edgerunners crew"
       >
-        <span>SCROLL TO ENTER SECTOR-07</span>
-        <ChevronDown size={18} aria-hidden="true" />
+        <span>NEXT: ASSEMBLE THE CREW</span>
+        <ChevronDown size={17} aria-hidden="true" />
       </button>
     </section>
   );

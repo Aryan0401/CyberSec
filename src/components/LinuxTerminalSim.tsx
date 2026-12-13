@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Terminal } from 'lucide-react';
+import { Cpu } from 'lucide-react';
 
 interface TerminalEntry {
   cmd: string;
@@ -8,33 +8,37 @@ interface TerminalEntry {
 
 const COMMANDS: Record<string, string[]> = {
   help: [
-    'Available commands: help, ls, cat syllabus.txt, whoami, uname -a, ss -tulpn, clear',
+    'DECK COMMANDS: help, ls, cat deck_plan.txt, id, ss -tulpn, breach --status, clear',
   ],
   ls: [
-    'drwxr-xr-x  owasp   4096  labs/',
-    '-rw-r--r--  owasp   1420  syllabus.txt',
-    '-rwxr-xr-x  root     890  check_flag.sh',
+    'drwxr-xr-x  lucy    4096  ice_breakers/',
+    '-rw-r--r--  lucy    1420  deck_plan.txt',
+    '-rwxr-xr-x  root     890  daemon_bypass.sh',
   ],
-  'cat syllabus.txt': [
-    '01 // Filesystem Mastery & SUID Permission Auditing',
-    '02 // Log Forensics with grep, awk, sed & bash pipelines',
-    '03 // Socket Inspection (ss/tcpdump) & UFW Hardening',
-    '04 // Mini Root-Flag Privilege Escalation Challenge',
+  'cat deck_plan.txt': [
+    '01 // Filesystem & SUID Permission Audits',
+    '02 // Log Forensics: grep, awk, sed Pipelines',
+    '03 // Socket Triage (ss/tcpdump) & UFW Locks',
+    '04 // Final Root-Flag Privesc Sprint',
   ],
-  whoami: ['cyberkavach_operator (uid=1000 groups=owasp,netrunners)'],
-  'uname -a': ['Linux cyberkavach-node04 6.12.0-owasp #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux'],
+  id: ['uid=1000(lucy_netrunner) gid=1000(edgerunners) groups=owasp,ice-breakers'],
+  'breach --status': [
+    '[OK] SANDEVISTAN DAEMON :: SYNCED',
+    '[OK] ARASAKA SUBNET ICE :: 3 LAYERS BYPASSED',
+    '[!!] ROOT FLAG :: LOCKED UNTIL DEC 26 14:30 IST',
+  ],
   'ss -tulpn': [
     'Netid  State   Local Address:Port   Process',
     'tcp    LISTEN  127.0.0.1:22         sshd (hardened)',
-    'tcp    LISTEN  0.0.0.0:4040         cyberkavach-lab',
+    'tcp    LISTEN  0.0.0.0:4040         cyberdeck-lab',
   ],
 };
 
 export function LinuxTerminalSim() {
   const [history, setHistory] = useState<TerminalEntry[]>([
     {
-      cmd: 'cat syllabus.txt',
-      output: COMMANDS['cat syllabus.txt'],
+      cmd: 'cat deck_plan.txt',
+      output: COMMANDS['cat deck_plan.txt'],
     },
   ]);
   const [input, setInput] = useState('');
@@ -48,9 +52,9 @@ export function LinuxTerminalSim() {
       return;
     }
     const output = COMMANDS[cmd] ?? [
-      `bash: ${cmd}: command not found. Type "help" for available demo commands.`,
+      `deck: ${cmd}: unknown command. Run "help" for available deck ops.`,
     ];
-    setHistory((prev) => [...prev.slice(-6), { cmd: raw.trim(), output }]);
+    setHistory((prev) => [...prev.slice(-5), { cmd: raw.trim(), output }]);
     setInput('');
   };
 
@@ -58,11 +62,16 @@ export function LinuxTerminalSim() {
     <div className="ck-linux-term ck-chamfer">
       <div className="ck-term-bar ck-mono">
         <div className="ck-term-title">
-          <Terminal size={14} aria-hidden="true" />
-          <span>root@cyberkavach-workshop:~#</span>
+          <img
+            src="/assets/characters/lucy.png"
+            alt=""
+            className="ck-term-avatar"
+          />
+          <Cpu size={14} aria-hidden="true" />
+          <span>LUCY_CYBERDECK // ICE-BREAKER_v4.2</span>
         </div>
         <div className="ck-term-chips">
-          {['help', 'ls', 'whoami', 'ss -tulpn'].map((preset) => (
+          {['help', 'ls', 'breach --status', 'ss -tulpn'].map((preset) => (
             <button
               key={preset}
               type="button"
@@ -79,8 +88,8 @@ export function LinuxTerminalSim() {
         {history.map((entry, idx) => (
           <div key={`${entry.cmd}-${idx}`} className="ck-term-entry">
             <div className="ck-term-prompt">
-              <span className="ck-term-user">operator@linux-lab</span>:
-              <span className="ck-term-path">~</span>$ {entry.cmd}
+              <span className="ck-term-user">lucy@nightcity</span>:
+              <span className="ck-term-path">~/deck</span>$ {entry.cmd}
             </div>
             {entry.output.map((line, i) => (
               <div key={i} className="ck-term-out">
@@ -98,8 +107,8 @@ export function LinuxTerminalSim() {
           }}
         >
           <label htmlFor="linux-cmd-input" className="ck-term-prompt">
-            <span className="ck-term-user">operator@linux-lab</span>:
-            <span className="ck-term-path">~</span>$
+            <span className="ck-term-user">lucy@nightcity</span>:
+            <span className="ck-term-path">~/deck</span>$
           </label>
           <input
             id="linux-cmd-input"
@@ -107,7 +116,7 @@ export function LinuxTerminalSim() {
             className="ck-term-input ck-mono"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="type 'help' or click a preset..."
+            placeholder="type 'help' or tap a deck command..."
             autoComplete="off"
           />
         </form>

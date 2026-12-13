@@ -22,10 +22,11 @@ export function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
-    { id: 'hero-sector', label: 'City Gate' },
-    { id: 'cyber-city', label: '3D City' },
-    { id: 'events-matrix', label: 'All 9 Events' },
-    { id: 'sponsors-sector', label: 'Sponsors' },
+    { id: 'hero-sector', label: 'Night City' },
+    { id: 'crew-story', label: 'The Crew' },
+    { id: 'cyber-city', label: '3D Grid' },
+    { id: 'events-matrix', label: '9 Gigs' },
+    { id: 'sponsors-sector', label: 'Backers' },
   ];
 
   const handleNav = (id: string) => {

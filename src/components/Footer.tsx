@@ -18,7 +18,7 @@ export function Footer({ onSelectEvent, onReplaySplash }: FooterProps) {
             <span className="ck-display">{EVENT_CONFIG.eventName}</span>
           </div>
           <p className="ck-footer-desc">
-            Flagship cybersecurity festival and technical battleground organized by{' '}
+            48-hour Night City cybersecurity heist by{' '}
             <strong>{EVENT_CONFIG.organizer}</strong> at {EVENT_CONFIG.institution}.
           </p>
           <div className="ck-footer-contact ck-mono">

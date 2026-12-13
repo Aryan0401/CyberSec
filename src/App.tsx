@@ -4,6 +4,7 @@ import { CYBER_EVENTS, type EventId } from './data/events';
 import { SplashIntro } from './components/SplashIntro';
 import { Navbar } from './components/Navbar';
 import { HeroCity } from './components/HeroCity';
+import { CrewStorySection } from './components/CrewStorySection';
 import { CyberpunkCity } from './components/CyberpunkCity';
 import { EventDetailView } from './components/EventDetailView';
 import { EventsMatrix } from './components/EventsMatrix';
@@ -122,9 +123,12 @@ export function App() {
       <main>
         <HeroCity
           onExploreCity={() => scrollToElement('cyber-city')}
+          onExploreCrew={() => scrollToElement('crew-story')}
           onOpenRegister={() => handleOpenRegister(null)}
           motionPaused={motionPaused}
         />
+
+        <CrewStorySection onSelectEvent={handleSelectEvent} motionPaused={motionPaused} />
 
         <CyberpunkCity
           selectedEventId={activeEventId}

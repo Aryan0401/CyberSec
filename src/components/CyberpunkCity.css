@@ -1,9 +1,33 @@
 .ck-city-section {
   position: relative;
-  padding-block: clamp(3.5rem, 7vw, 6rem);
+  height: 320dvh;
+  scroll-margin-top: var(--nav-height);
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(0, 240, 255, 0.08), transparent 60%),
+    radial-gradient(ellipse at 50% 0%, rgba(252, 238, 10, 0.06), transparent 55%),
     linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-primary) 100%);
+}
+
+@media (max-width: 768px) {
+  .ck-city-section {
+    height: 250dvh;
+  }
+}
+
+.ck-city-sticky {
+  position: sticky;
+  top: var(--nav-height);
+  height: calc(100dvh - var(--nav-height));
+  padding-block: clamp(0.9rem, 2vh, 1.5rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.ck-city-sticky-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-height: 0;
 }
 
 .ck-city-header {
@@ -11,72 +35,77 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1.5rem;
-  margin-bottom: 1.8rem;
+  gap: 1rem;
+  flex-shrink: 0;
 }
 
 .ck-section-kicker {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
   color: var(--electric-cyan);
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.25rem;
 }
 
 .ck-section-title {
-  font-size: clamp(1.75rem, 4vw, 2.85rem);
-  font-weight: 800;
-  line-height: 1.1;
+  font-size: clamp(1.75rem, 3.8vw, 2.75rem);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1.02;
   color: var(--text-primary);
 }
 
 .ck-section-lead {
-  margin-top: 0.65rem;
-  max-width: 650px;
+  margin-top: 0.45rem;
+  max-width: 620px;
   color: var(--text-muted);
-  font-size: 0.98rem;
+  font-size: 0.94rem;
 }
 
-.ck-city-mode-switch {
-  display: inline-flex;
-  padding: 0.25rem;
-  background: rgba(11, 15, 20, 0.9);
-  border: 1px solid rgba(0, 240, 255, 0.26);
-  border-radius: 6px;
-  gap: 0.25rem;
-}
-
-.ck-mode-btn {
-  display: inline-flex;
+/* Scroll Progress Gauge */
+.ck-scroll-gauge {
+  display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.55rem 0.9rem;
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
+  gap: 0.75rem;
+  padding: 0.5rem 0.85rem;
+  background: rgba(12, 14, 22, 0.9);
+  border: 1px solid rgba(252, 238, 10, 0.32);
   border-radius: 4px;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
 }
 
-.ck-mode-btn.is-active {
-  background: rgba(0, 240, 255, 0.14);
-  border-color: rgba(0, 240, 255, 0.45);
-  color: var(--electric-cyan);
+.ck-scroll-gauge strong {
+  color: var(--edge-yellow);
+  font-size: 0.78rem;
+}
+
+.ck-scroll-bar {
+  width: 110px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.ck-scroll-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--edge-yellow), var(--neon-magenta));
+  transition: width 0.08s linear;
 }
 
 .ck-city-viewport-wrap {
   position: relative;
-  height: clamp(500px, 72dvh, 690px);
-  border: 1px solid rgba(0, 240, 255, 0.3);
+  flex: 1 1 auto;
+  min-height: 400px;
+  border: 1px solid rgba(252, 238, 10, 0.34);
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--bg-primary);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75), 0 0 40px rgba(0, 240, 255, 0.08);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.78), 0 0 36px rgba(0, 240, 255, 0.08);
 }
 
 .ck-city-canvas-mount,
@@ -94,8 +123,8 @@
 
 .ck-city-hud-top {
   position: absolute;
-  top: 1rem;
-  inset-inline: 1rem;
+  top: 0.9rem;
+  inset-inline: 0.9rem;
   z-index: 4;
   display: flex;
   flex-wrap: wrap;
@@ -109,43 +138,43 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.42rem 0.8rem;
-  font-size: 0.72rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.7rem;
   letter-spacing: 0.1em;
-  background: rgba(5, 6, 8, 0.82);
-  border: 1px solid rgba(0, 240, 255, 0.3);
-  color: var(--electric-cyan);
+  background: rgba(7, 7, 11, 0.85);
+  border: 1px solid rgba(252, 238, 10, 0.35);
+  color: var(--edge-yellow);
   border-radius: 4px;
   backdrop-filter: blur(8px);
 }
 
 .ck-hud-hint {
   color: var(--text-secondary);
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .ck-city-focus-card {
   position: absolute;
   left: 1rem;
-  bottom: 4.5rem;
+  bottom: 4.3rem;
   z-index: 5;
-  width: min(calc(100% - 2rem), 410px);
-  padding: 1.2rem 1.3rem;
-  background: rgba(5, 6, 8, 0.88);
-  border: 1px solid var(--zone-accent, var(--electric-cyan));
+  width: min(calc(100% - 2rem), 400px);
+  padding: 1.05rem 1.2rem;
+  background: rgba(7, 7, 11, 0.9);
+  border: 1px solid var(--zone-accent, var(--edge-yellow));
   backdrop-filter: blur(12px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8), 0 0 28px rgba(0, 240, 255, 0.12);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.82), 0 0 28px rgba(0, 240, 255, 0.12);
   transition: left 0.25s ease, right 0.25s ease;
 }
 
 @media (min-width: 840px) {
   .ck-city-focus-card.ck-dock-right {
     left: auto;
-    right: 1.15rem;
+    right: 1.1rem;
   }
 
   .ck-city-focus-card.ck-dock-left {
-    left: 1.15rem;
+    left: 1.1rem;
     right: auto;
   }
 }
@@ -154,39 +183,74 @@
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   letter-spacing: 0.12em;
-  color: var(--zone-accent, var(--electric-cyan));
+  color: var(--zone-accent, var(--edge-yellow));
   margin-bottom: 0.35rem;
 }
 
+.ck-focus-operative {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.28rem 0.6rem 0.28rem 0.28rem;
+  margin-bottom: 0.4rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid color-mix(in srgb, var(--zone-accent, #fcee0a) 40%, transparent);
+  border-radius: 4px;
+}
+
+.ck-focus-operative img {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 3px;
+  background: #07070b;
+}
+
+.ck-focus-operative div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  font-size: 0.64rem;
+  color: var(--zone-accent, var(--edge-yellow));
+}
+
+.ck-focus-operative small {
+  font-size: 0.58rem;
+  color: var(--text-muted);
+}
+
 .ck-focus-title {
-  font-size: 1.35rem;
-  font-weight: 800;
+  font-size: 1.65rem;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1.05;
   color: var(--text-primary);
 }
 
 .ck-focus-building {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   letter-spacing: 0.14em;
   color: var(--text-muted);
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.45rem;
 }
 
 .ck-focus-desc {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: var(--text-secondary);
-  line-height: 1.5;
-  margin-bottom: 0.65rem;
+  line-height: 1.45;
+  margin-bottom: 0.55rem;
 }
 
 .ck-focus-venue {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
-  margin-bottom: 0.95rem;
+  margin-bottom: 0.8rem;
 }
 
 .ck-focus-actions {
@@ -197,7 +261,7 @@
 }
 
 .ck-focus-actions .ck-btn {
-  padding: 0.65rem 1.15rem;
+  padding: 0.62rem 1.1rem;
   font-size: 0.76rem;
 }
 
@@ -207,12 +271,12 @@
 }
 
 .ck-step-btn {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  background: rgba(11, 15, 20, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(12, 14, 22, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: var(--text-primary);
   border-radius: 4px;
   cursor: pointer;
@@ -220,13 +284,13 @@
 }
 
 .ck-step-btn:hover {
-  border-color: var(--electric-cyan);
-  color: var(--electric-cyan);
+  border-color: var(--edge-yellow);
+  color: var(--edge-yellow);
 }
 
 .ck-sector-dock {
   position: absolute;
-  bottom: 0.75rem;
+  bottom: 0.7rem;
   inset-inline: 0.75rem;
   z-index: 6;
   display: flex;
@@ -241,11 +305,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.46rem 0.8rem;
-  background: rgba(5, 6, 8, 0.86);
+  padding: 0.42rem 0.78rem;
+  background: rgba(7, 7, 11, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: var(--text-secondary);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   border-radius: 4px;
   cursor: pointer;
   backdrop-filter: blur(8px);
@@ -253,129 +317,29 @@
 }
 
 .ck-dock-chip:hover {
-  border-color: var(--chip-accent, var(--electric-cyan));
+  border-color: var(--chip-accent, var(--edge-yellow));
   color: var(--text-primary);
 }
 
 .ck-dock-chip.is-active {
-  background: rgba(11, 15, 20, 0.96);
-  border-color: var(--chip-accent, var(--electric-cyan));
-  color: var(--chip-accent, var(--electric-cyan));
-  box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+  background: rgba(12, 14, 22, 0.98);
+  border-color: var(--chip-accent, var(--edge-yellow));
+  color: var(--chip-accent, var(--edge-yellow));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--chip-accent, #fcee0a) 26%, transparent);
 }
 
 .ck-dock-num {
   opacity: 0.75;
 }
 
-/* Alley Walk Mode */
-.ck-alley-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.ck-alley-stage {
-  position: relative;
-  height: clamp(380px, 64dvh, 620px);
-  border: 1px solid rgba(0, 240, 255, 0.3);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: #050608;
-}
-
-.ck-alley-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.ck-alley-hotspots {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.ck-alley-hotspot {
-  position: absolute;
-  display: none;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0.65rem;
-  pointer-events: auto;
-  cursor: pointer;
-  background: transparent;
-  border: 1.5px solid transparent;
-  border-radius: 8px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-}
-
-.ck-alley-hotspot:hover,
-.ck-alley-hotspot:focus-visible {
-  border-color: var(--spot-accent);
-  background: rgba(5, 6, 8, 0.22);
-  box-shadow: 0 0 26px var(--spot-glow), inset 0 0 20px var(--spot-glow);
-}
-
-.ck-alley-tag {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.15rem;
-  padding: 0.4rem 0.7rem;
-  background: rgba(5, 6, 8, 0.85);
-  border: 1px solid var(--spot-accent);
-  color: var(--text-primary);
-  font-size: 0.68rem;
-  border-radius: 4px;
-}
-
-.ck-alley-tag small {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: var(--electric-cyan);
-}
-
-.ck-alley-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.9rem 1.1rem;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-}
-
-.ck-alley-play {
-  padding: 0.6rem 1.1rem;
-  font-size: 0.75rem;
-}
-
-.ck-alley-slider-label {
-  flex: 1 1 240px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.72rem;
-  color: var(--text-secondary);
-}
-
-.ck-alley-slider-label input[type='range'] {
-  width: 100%;
-  accent-color: var(--electric-cyan);
-  cursor: pointer;
-}
-
 @media (max-width: 640px) {
-  .ck-city-viewport-wrap {
-    height: 540px;
+  .ck-hud-hint {
+    display: none;
   }
 
   .ck-city-focus-card {
-    bottom: 4.3rem;
-    padding: 0.95rem 1rem;
+    bottom: 4.1rem;
+    padding: 0.85rem 0.95rem;
   }
 
   .ck-focus-desc {

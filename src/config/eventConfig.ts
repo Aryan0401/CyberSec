@@ -1,17 +1,15 @@
 export const EVENT_CONFIG = {
   eventName: 'CYBERKAVACH 2026',
   organizer: 'OWASP PCCOE',
-  organizerFull: 'OWASP Student Chapter • PCCOE Pune',
+  organizerFull: 'OWASP PCCOE // NIGHT CITY DIVISION',
   institution: 'Pimpri Chinchwad College of Engineering (PCCOE), Pune',
-  taglineSplash: 'ENTER THE NETWORK. BREAK THE LIMITS.',
-  taglineHero: 'THE FUTURE IS NOT SECURE. MAKE IT YOURS.',
-  subHeadingHero:
-    'Explore. Exploit. Defend. Experience the ultimate cybersecurity battleground.',
-  // Configurable ISO-8601 Event Start Date & Time (drives the live countdown timer)
+  taglineSplash: 'NO FUTURE FOR THE SLOW. JACK IN.',
+  taglineHero: 'EDGE OF NIGHT CITY. OWN THE GRID.',
+  subHeadingHero: '48 hours. 9 high-stakes gigs. Assemble your crew before Arasaka ICE locks Sector-07.',
   eventDate: '2026-12-26T09:00:00+05:30',
   eventEndDate: '2026-12-27T18:30:00+05:30',
-  eventDatesLabel: 'DECEMBER 26 – 27, 2026',
-  venue: 'PCCOE Campus, Sector 26, Pradhikaran, Nigdi, Pune',
+  eventDatesLabel: 'DEC 26 – 27, 2026',
+  venue: 'PCCOE Campus, Sector 26, Pune',
   contactEmail: 'owasp@pccoepune.org',
-  sectorCode: 'SECTOR-07 // NIGHT_GRID',
+  sectorCode: 'SECTOR-07 // AFTERLIFE GRID',
 } as const;

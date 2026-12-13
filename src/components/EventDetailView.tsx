@@ -19,6 +19,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { CYBER_EVENTS, type CtfChallenge, type CyberEvent, type EventId } from '../data/events';
+import { getCharacterByEventId } from '../data/characters';
 import { SPEAKERS } from '../data/speakers';
 import { LinuxTerminalSim } from './LinuxTerminalSim';
 import './Events.css';
@@ -218,6 +219,7 @@ export function EventDetailView({
 }: EventDetailViewProps) {
   const event: CyberEvent =
     CYBER_EVENTS.find((e) => e.id === eventId) ?? CYBER_EVENTS[0];
+  const operative = getCharacterByEventId(event.id);
 
   const [expandedSpeakerId, setExpandedSpeakerId] = useState<string | null>(
     SPEAKERS[0]?.id ?? null
@@ -308,9 +310,26 @@ export function EventDetailView({
             </div>
 
             <div className="ck-detail-reg-box ck-chamfer-sm">
-              <span className="ck-mono ck-reg-box-tag">ACCESS &amp; ENTRY</span>
+              <div className="ck-detail-operative-row">
+                <img
+                  src={operative.imageUrl}
+                  alt={operative.name}
+                  className="ck-detail-op-img"
+                />
+                <div>
+                  <span className="ck-mono ck-reg-box-tag">
+                    {operative.epCode} // CREW LEAD
+                  </span>
+                  <strong className="ck-heading ck-detail-op-name">
+                    {operative.name}
+                  </strong>
+                  <small className="ck-mono ck-detail-op-role">
+                    {operative.role}
+                  </small>
+                </div>
+              </div>
               <p className="ck-reg-audience">
-                <strong>Target Audience:</strong> {event.audience}
+                <strong>Crew Fit:</strong> {event.audience}
               </p>
               <p className="ck-reg-note">{event.registrationInfo}</p>
               {event.registerable ? (
@@ -371,7 +390,7 @@ export function EventDetailView({
                 <Mic2 size={18} aria-hidden="true" /> INDUSTRY SPEAKER SHOWCASE
               </h3>
               <span className="ck-placeholder-badge ck-mono">
-                PLACEHOLDER PROFILES — CONFIGURABLE IN DATA
+                CLASSIFIED LINEUP // TBA
               </span>
             </div>
             <div className="ck-speakers-grid">

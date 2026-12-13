@@ -41,19 +41,38 @@
   width: 100%;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 0.5rem;
   font-size: 0.7rem;
   letter-spacing: 0.12em;
-  color: var(--card-accent, var(--electric-cyan));
+  color: var(--card-accent, var(--edge-yellow));
 }
 
-.ck-matrix-building {
-  color: var(--text-muted);
+.ck-matrix-op {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.16rem 0.5rem 0.16rem 0.2rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  font-size: 0.64rem;
+  color: var(--text-secondary);
+}
+
+.ck-matrix-op img {
+  width: 20px;
+  height: 20px;
+  border-radius: 2px;
+  object-fit: cover;
+  object-position: top center;
 }
 
 .ck-matrix-title {
-  font-size: 1.2rem;
-  font-weight: 800;
+  font-size: 1.55rem;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1.04;
 }
 
 .ck-matrix-desc {
@@ -178,9 +197,10 @@
 }
 
 .ck-detail-title {
-  font-size: clamp(2rem, 4.8vw, 3.3rem);
+  font-size: clamp(2.4rem, 5.2vw, 3.8rem);
   font-weight: 900;
-  line-height: 1.05;
+  font-style: italic;
+  line-height: 0.98;
   margin-bottom: 0.85rem;
 }
 
@@ -218,8 +238,43 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 1.35rem;
-  background: rgba(11, 15, 20, 0.92);
-  border: 1px solid color-mix(in srgb, var(--ev-accent) 40%, transparent);
+  background: rgba(8, 10, 16, 0.94);
+  border: 1px solid color-mix(in srgb, var(--ev-accent) 45%, transparent);
+}
+
+.ck-detail-operative-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ck-detail-operative-row div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.ck-detail-op-img {
+  width: 54px;
+  height: 54px;
+  border-radius: 4px;
+  object-fit: cover;
+  object-position: top center;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--ev-accent) 30%, transparent), #07070b);
+  border: 1.5px solid var(--ev-accent);
+  flex-shrink: 0;
+}
+
+.ck-detail-op-name {
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.ck-detail-op-role {
+  font-size: 0.66rem;
+  color: var(--text-muted);
 }
 
 .ck-reg-box-tag {
@@ -275,11 +330,13 @@
   border-radius: 4px;
 }
 
-/* Linux Terminal Simulator */
+/* Cyberdeck ICE-Breaker Shell */
 .ck-linux-term {
-  background: #040806;
-  border: 1px solid rgba(0, 255, 157, 0.45);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 28px rgba(0, 255, 157, 0.12);
+  background: #07080f;
+  border: 1px solid rgba(0, 240, 255, 0.48);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(0, 240, 255, 0.14);
   overflow: hidden;
 }
 
@@ -289,17 +346,27 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  background: rgba(0, 255, 157, 0.08);
-  border-bottom: 1px solid rgba(0, 255, 157, 0.25);
+  padding: 0.7rem 1rem;
+  background: linear-gradient(90deg, rgba(0, 240, 255, 0.12), rgba(255, 0, 85, 0.08));
+  border-bottom: 1px solid rgba(0, 240, 255, 0.28);
 }
 
 .ck-term-title {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.78rem;
-  color: var(--neon-emerald);
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  color: var(--electric-cyan);
+}
+
+.ck-term-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  object-fit: cover;
+  object-position: top center;
+  border: 1px solid var(--electric-cyan);
+  background: #07070b;
 }
 
 .ck-term-chips {
@@ -311,23 +378,23 @@
 .ck-term-chip {
   padding: 0.25rem 0.55rem;
   font-size: 0.7rem;
-  background: rgba(0, 255, 157, 0.12);
-  border: 1px solid rgba(0, 255, 157, 0.35);
-  color: var(--neon-emerald);
+  background: rgba(252, 238, 10, 0.1);
+  border: 1px solid rgba(252, 238, 10, 0.4);
+  color: var(--edge-yellow);
   border-radius: 3px;
   cursor: pointer;
 }
 
 .ck-term-chip:hover {
-  background: var(--neon-emerald);
-  color: #040806;
+  background: var(--edge-yellow);
+  color: #07070b;
 }
 
 .ck-term-body {
   padding: 1.1rem;
   font-size: 0.82rem;
   line-height: 1.6;
-  min-height: 220px;
+  min-height: 210px;
 }
 
 .ck-term-entry {
@@ -335,15 +402,15 @@
 }
 
 .ck-term-user {
-  color: var(--neon-emerald);
+  color: var(--edge-yellow);
 }
 
 .ck-term-path {
-  color: var(--electric-cyan);
+  color: var(--neon-magenta);
 }
 
 .ck-term-out {
-  color: #d1fae5;
+  color: #dff8ff;
   padding-left: 0.5rem;
   white-space: pre-wrap;
 }

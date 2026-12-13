@@ -35,10 +35,10 @@ function SponsorLogoMark({ item }: { item: SponsorItem }) {
       <text
         x="64"
         y="30"
-        fill="#F5F5F5"
-        fontSize="11.5"
-        fontWeight="700"
-        fontFamily="Orbitron, sans-serif"
+        fill="#F7F8FC"
+        fontSize="12.5"
+        fontWeight="800"
+        fontFamily="Barlow Condensed, sans-serif"
       >
         {item.slotCode}
       </text>
@@ -46,10 +46,10 @@ function SponsorLogoMark({ item }: { item: SponsorItem }) {
         x="64"
         y="46"
         fill={item.accentHex}
-        fontSize="9"
-        fontFamily="monospace"
+        fontSize="8.5"
+        fontFamily="IBM Plex Mono, monospace"
       >
-        LOGO_SLOT
+        SYNDICATE_NODE
       </text>
     </svg>
   );
@@ -67,11 +67,13 @@ export function SponsorsSection() {
           <div>
             <p className="ck-section-kicker ck-mono">
               <Handshake size={14} aria-hidden="true" />
-              <span>ALLIANCE NETWORK // PARTNERS &amp; SPONSORS</span>
+              <span>AFTERLIFE ALLIANCE // SYNDICATE BACKERS</span>
             </p>
-            <h2 className="ck-section-title ck-display">SPONSORS &amp; PARTNERS</h2>
+            <h2 className="ck-section-title ck-display">
+              SPONSORS &amp; <span className="ck-accent-yellow">PARTNERS</span>
+            </h2>
             <p className="ck-section-lead">
-              Powering CyberKavach 2026 alongside OWASP PCCOE. All sponsor slots, logos, and links are configurable in <code>src/data/sponsors.ts</code>.
+              The fixers, tech allies, and communities powering CyberKavach 2026 across Sector-07.
             </p>
           </div>
 

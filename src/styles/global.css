@@ -25,21 +25,35 @@ body {
   min-height: 100dvh;
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  line-height: 1.6;
+  line-height: 1.55;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle global scanline texture — subtle opacity to prevent visual fatigue or flicker */
+/* Subtle CRT / Kiroshi optics scanlines */
 .ck-scanlines {
   pointer-events: none;
   background: repeating-linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.015) 0px,
-    rgba(255, 255, 255, 0.015) 1px,
+    rgba(255, 255, 255, 0.014) 0px,
+    rgba(255, 255, 255, 0.014) 1px,
     transparent 1px,
     transparent 4px
   );
+}
+
+/* Edgerunners yellow/black caution stripe strip */
+.ck-hazard-bar {
+  height: 6px;
+  width: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--edge-yellow),
+    var(--edge-yellow) 10px,
+    #07070b 10px,
+    #07070b 20px
+  );
+  opacity: 0.85;
 }
 
 .ck-container {
@@ -49,14 +63,14 @@ body {
   padding-inline: clamp(1rem, 3vw, 2.5rem);
 }
 
-/* Chamfered Cyberpunk Corner Clip */
+/* Sharp Edgerunners HUD Chamfers */
 .ck-chamfer {
   clip-path: polygon(
-    0 12px,
-    12px 0,
+    0 14px,
+    14px 0,
     100% 0,
-    100% calc(100% - 12px),
-    calc(100% - 12px) 100%,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
     0 100%
   );
 }
@@ -72,9 +86,8 @@ body {
   );
 }
 
-/* Focus outlines on unclipped wrappers/buttons */
 :focus-visible {
-  outline: 2px solid var(--electric-cyan);
+  outline: 2px solid var(--edge-yellow);
   outline-offset: 3px;
 }
 
@@ -84,7 +97,7 @@ body {
 
 .ck-display {
   font-family: var(--font-display);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
@@ -94,7 +107,7 @@ body {
   text-transform: uppercase;
 }
 
-/* Subtle controlled glitch text (gentle, well below 3Hz threshold) */
+/* Sandevistan Chromatic Afterimage Glitch (well under 3Hz) */
 .ck-glitch {
   position: relative;
   display: inline-block;
@@ -112,71 +125,69 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   body:not(.ck-motion-paused) .ck-glitch::before {
     color: var(--electric-cyan);
-    transform: translate(-2px, 0);
-    clip-path: inset(12% 0 62% 0);
-    animation: ck-glitch-slice-a 5.5s infinite ease-in-out;
+    clip-path: inset(12% 0 60% 0);
+    animation: ck-glitch-slice-a 6s infinite ease-in-out;
   }
 
   body:not(.ck-motion-paused) .ck-glitch::after {
-    color: var(--neon-red);
-    transform: translate(2px, 0);
-    clip-path: inset(58% 0 14% 0);
-    animation: ck-glitch-slice-b 5.5s infinite ease-in-out;
+    color: var(--neon-magenta);
+    clip-path: inset(56% 0 12% 0);
+    animation: ck-glitch-slice-b 6s infinite ease-in-out;
   }
 }
 
 @keyframes ck-glitch-slice-a {
-  0%, 88%, 100% {
+  0%, 90%, 100% {
     opacity: 0;
     transform: translate(0, 0);
   }
-  90% {
-    opacity: 0.75;
-    transform: translate(-3px, -1px);
+  92% {
+    opacity: 0.85;
+    transform: translate(-4px, -1px);
   }
-  93% {
-    opacity: 0.5;
+  95% {
+    opacity: 0.45;
     transform: translate(2px, 1px);
   }
-  96% {
+  98% {
     opacity: 0;
   }
 }
 
 @keyframes ck-glitch-slice-b {
-  0%, 89%, 100% {
+  0%, 91%, 100% {
     opacity: 0;
     transform: translate(0, 0);
   }
-  91% {
-    opacity: 0.75;
-    transform: translate(3px, 1px);
+  93% {
+    opacity: 0.85;
+    transform: translate(4px, 1px);
   }
-  94% {
-    opacity: 0.55;
+  96% {
+    opacity: 0.5;
     transform: translate(-2px, -1px);
   }
-  97% {
+  99% {
     opacity: 0;
   }
 }
 
-/* Cyber Buttons */
+/* Edgerunners Tactical Buttons */
 .ck-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  padding: 0.85rem 1.6rem;
-  font-family: var(--font-display);
+  gap: 0.55rem;
+  padding: 0.82rem 1.55rem;
+  font-family: var(--font-heading);
   font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   clip-path: polygon(0 8px, 8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
 }
 
@@ -184,44 +195,58 @@ body {
   transform: translateY(1px);
 }
 
+.ck-btn-yellow {
+  background: var(--edge-yellow);
+  border-color: var(--edge-yellow);
+  color: #07070b;
+  box-shadow: 0 0 28px rgba(252, 238, 10, 0.34);
+}
+
+.ck-btn-yellow:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #07070b;
+  box-shadow: 0 0 36px rgba(252, 238, 10, 0.6);
+}
+
 .ck-btn-cyan {
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(0, 240, 255, 0.06));
+  background: rgba(0, 240, 255, 0.12);
   border-color: var(--electric-cyan);
   color: var(--electric-cyan);
-  box-shadow: 0 0 22px rgba(0, 240, 255, 0.18);
+  box-shadow: 0 0 22px rgba(0, 240, 255, 0.16);
 }
 
 .ck-btn-cyan:hover {
   background: var(--electric-cyan);
   color: var(--bg-primary);
-  box-shadow: 0 0 32px rgba(0, 240, 255, 0.55);
+  box-shadow: 0 0 32px rgba(0, 240, 255, 0.5);
 }
 
 .ck-btn-red {
-  background: linear-gradient(135deg, var(--neon-red), #b50d2f);
-  border-color: var(--neon-red);
+  background: linear-gradient(135deg, var(--neon-magenta), #c90044);
+  border-color: var(--neon-magenta);
   color: #ffffff;
-  box-shadow: 0 0 26px rgba(255, 23, 68, 0.35);
+  box-shadow: 0 0 26px rgba(255, 0, 85, 0.34);
 }
 
 .ck-btn-red:hover {
-  background: #ff385c;
-  box-shadow: 0 0 36px rgba(255, 23, 68, 0.65);
+  background: #ff266e;
+  box-shadow: 0 0 36px rgba(255, 0, 85, 0.65);
 }
 
 .ck-btn-ghost {
-  background: rgba(11, 15, 20, 0.72);
-  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(12, 14, 22, 0.8);
+  border-color: rgba(255, 255, 255, 0.2);
   color: var(--text-primary);
 }
 
 .ck-btn-ghost:hover {
-  border-color: var(--electric-cyan);
-  color: var(--electric-cyan);
-  box-shadow: 0 0 18px rgba(0, 240, 255, 0.18);
+  border-color: var(--edge-yellow);
+  color: var(--edge-yellow);
+  box-shadow: 0 0 18px rgba(252, 238, 10, 0.18);
 }
 
-/* Native Top-Layer Dialog Rules (per modern-web-guidance) */
+/* Native Top-Layer Dialog Rules */
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
@@ -229,22 +254,21 @@ dialog:modal {
   width: 100%;
   max-height: 90dvh;
   overflow-y: auto;
-  border: 1px solid var(--border-cyan);
+  border: 1px solid var(--edge-yellow);
   background: var(--bg-secondary);
   color: var(--text-primary);
   border-radius: var(--radius-md);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85), 0 0 40px rgba(0, 240, 255, 0.15);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.88), 0 0 40px rgba(252, 238, 10, 0.14);
   padding: 0;
 }
 
 dialog::backdrop {
-  background: rgba(5, 6, 8, 0.82);
+  background: rgba(7, 7, 11, 0.84);
   backdrop-filter: blur(8px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* View Transitions support */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -253,7 +277,6 @@ dialog::backdrop {
   }
 }
 
-/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -264,10 +287,10 @@ dialog::backdrop {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 240, 255, 0.25);
-  border-radius: 4px;
+  background: rgba(252, 238, 10, 0.3);
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 240, 255, 0.5);
+  background: rgba(252, 238, 10, 0.6);
 }
